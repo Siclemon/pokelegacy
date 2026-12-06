@@ -15,6 +15,7 @@ game.addPokemon(335, 1, 1)
 
 <template>
     <GameMap />
+    <button @click="game.tick">tick</button>
 </template>
 
 <style scoped></style>

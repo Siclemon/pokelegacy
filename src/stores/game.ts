@@ -45,5 +45,13 @@ export const useGameStore = defineStore('game', () => {
         destination.pokemon.push(new Pokemon(speciesId))
     }
 
-    return { map, createTile, movePokemon, draggedSpeciesId, getTile, addPokemon }
+    function tick() {
+        tickTiles()
+    }
+
+    function tickTiles() {
+        for (const tile of map.value.values()) tile.tick()
+    }
+
+    return { map, createTile, movePokemon, draggedSpeciesId, getTile, addPokemon, tick }
 })

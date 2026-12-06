@@ -54,6 +54,7 @@ function handleDragover(event: DragEvent) {
             :key="pokemon.speciesId"
             :pokemon
         />
+        <div style="width: 100%">{{ tile.gatherable }}</div>
     </div>
 </template>
 

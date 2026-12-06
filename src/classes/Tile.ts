@@ -19,6 +19,7 @@ export class Tile {
     pokemon: Pokemon[]
     weather: WeatherName
     state: TileState
+    gatherable: number
 
     constructor(x: number, y: number, biome: Biome) {
         this.x = x
@@ -34,6 +35,7 @@ export class Tile {
             stone: [],
         }
         this.state = 'explored'
+        this.gatherable = 0
     }
 
     canAcceptPokemon(speciesId: SpeciesId): boolean {
@@ -50,5 +52,46 @@ export class Tile {
         const pokemonIndex = this.pokemon.findIndex((poke) => poke.speciesId === speciesId)
         if (pokemonIndex === -1) return undefined
         return this.pokemon.splice(pokemonIndex, 1)[0]
+    }
+
+    tick() {
+        this.produce()
+        this.gather()
+    }
+
+    produce() {
+        this.gatherable = Math.min(this.gatherable + this.production, 10)
+    }
+
+    get production(): number {
+        if (
+            this.stats.brightness < 4 ||
+            this.stats.humidity < 3 ||
+            this.stats.heat < 2 ||
+            this.stats.heat > 8
+        )
+            return 0
+
+        let farming = 0
+        for (const pokemon of this.pokemon) {
+            farming += pokemon.getSkillWeight('farming')
+        }
+
+        return this.stats.vegetation / 24 + farming / 8
+    }
+
+    gather() {
+        const tickGathering = this.gathering
+        if (tickGathering <= 0) return
+        this.gatherable -= tickGathering
+        this.resources.food.push({ age: 0, quantity: tickGathering })
+    }
+
+    get gathering(): number {
+        let quantity = 0
+        for (const pokemon of this.pokemon) {
+            quantity += pokemon.gatheringCapacity / 8
+        }
+        return Math.min(quantity, this.gatherable)
     }
 }

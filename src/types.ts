@@ -1,26 +1,29 @@
 import type { SPECIES } from './data/species'
 
+export type TileStatName = 'heat' | 'brightness' | 'smell' | 'hype' | 'vegetation' | 'humidity'
+
+export type TileState = 'explored' | 'unexplored'
+
+export type BiomeName = 'prairie' | 'forest'
+
 export interface Biome {
     name: BiomeName
     stats: Record<TileStatName, number>
     constraints: Mobility[]
 }
 
-export type BiomeName = 'prairie' | 'forest'
+export type WeatherName = 'none' | 'sunny' | 'rain' | 'snow' | 'sandstorm' | 'foggy'
 
 export interface Weather {
     name: WeatherName
     effect: (scope: TileStatName, value: number) => void
 }
 
-export type TileStatName = 'heat' | 'brightness' | 'smell' | 'hype' | 'vegetation' | 'humidity'
-
-export type WeatherName = 'none' | 'sunny' | 'rain' | 'snow' | 'sandstorm' | 'foggy'
-
 export type ResourceName = 'food' | 'wood' | 'stone' | 'cookedFood'
 
 export interface Resource {
     age: number
+    quantity: number
 }
 
 export type SkillName =
@@ -42,12 +45,13 @@ export interface Skill {
     level: number
 }
 
-export interface Preferences {
+export interface Preference {
     min: number
     max: number
 }
 
 export type AbilityName = 'idk'
+
 export type Mobility = 'walk' | 'swim' | 'fly'
 
 export interface Species {
@@ -55,11 +59,9 @@ export interface Species {
     name: string
     skills: [SkillName, SkillName]
     ability: AbilityName
-    preferences: Record<TileStatName, Preferences>
+    preferences: Record<TileStatName, Preference>
     mobility: Mobility
     evolution?: number
 }
-
-export type TileState = 'explored' | 'unexplored'
 
 export type SpeciesId = keyof typeof SPECIES
