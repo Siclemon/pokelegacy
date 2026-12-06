@@ -20,11 +20,6 @@ function handleDrop() {
 
 function handleDragenter() {
     const draggedPokemon = game.draggedPokemon
-    // if (!draggedPokemon) return
-    // if (!props.tile.canAcceptPokemon(draggedPokemon) && !props.tile.hasSpecies(draggedPokemon)) {
-    //     invalid.value = true
-    //     console.log('nononon')
-    // }
     invalid.value =
         draggedPokemon !== null &&
         !props.tile.canAcceptPokemon(draggedPokemon) &&
@@ -42,7 +37,7 @@ function handleDragleave(event: DragEvent) {
 <template>
     <div
         class="tile"
-        :class="tile.biome.name + ' ' + (invalid ? 'no' : '')"
+        :class="{ [tile.biome.name]: true, no: invalid }"
         :style="position"
         @dragover.prevent
         @drop.prevent="handleDrop"
@@ -51,7 +46,7 @@ function handleDragleave(event: DragEvent) {
     >
         <GameMapTilePokemon
             v-for="pokemon in tile.pokemon"
-            :key="pokemon.id"
+            :key="pokemon.speciesId"
             :pokemon
         />
     </div>

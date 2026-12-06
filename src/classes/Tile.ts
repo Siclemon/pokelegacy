@@ -36,13 +36,19 @@ export class Tile {
         this.state = 'explored'
     }
 
-    canAcceptPokemon(pokemonId: SpeciesId): boolean {
+    canAcceptPokemon(speciesId: SpeciesId): boolean {
         if (this.pokemon.length === 3) return false
-        const species = SPECIES[pokemonId]
+        const species = SPECIES[speciesId]
         return this.biome.constraints.includes(species.mobility)
     }
 
-    hasSpecies(pokemonId: SpeciesId): boolean {
-        return this.pokemon.some((pokemon) => pokemon.id === pokemonId)
+    hasSpecies(speciesId: SpeciesId): boolean {
+        return this.pokemon.some((pokemon) => pokemon.speciesId === speciesId)
+    }
+
+    removePokemon(speciesId: SpeciesId): Pokemon | undefined {
+        const pokemonIndex = this.pokemon.findIndex((poke) => poke.speciesId === speciesId)
+        if (pokemonIndex === -1) return undefined
+        return this.pokemon.splice(pokemonIndex, 1)[0]
     }
 }

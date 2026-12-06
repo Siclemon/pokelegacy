@@ -7,9 +7,9 @@ const props = defineProps<{ pokemon: Pokemon }>()
 const game = useGameStore()
 
 function handleDragstart() {
-    game.draggedPokemon = props.pokemon.id
+    game.draggedPokemon = props.pokemon.speciesId
 }
-const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.id)() * 360})`
+const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.speciesId)() * 360})`
 </script>
 
 <template>
@@ -17,6 +17,7 @@ const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.id)() * 360})`
         class="pokemon"
         draggable="true"
         @dragstart="handleDragstart"
+        @dragend="game.draggedPokemon = null"
     >
         {{ pokemon.species.name }}
     </div>

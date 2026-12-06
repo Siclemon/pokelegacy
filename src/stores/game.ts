@@ -1,6 +1,6 @@
+import { Pokemon } from '@/classes/Pokemon'
 import { Tile } from '@/classes/Tile'
 import { BIOMES } from '@/data/biomes'
-import type { SPECIES } from '@/data/species'
 import type { BiomeName, SpeciesId } from '@/types'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
@@ -16,24 +16,34 @@ export const useGameStore = defineStore('game', () => {
         return `${x},${y}`
     }
 
-    const draggedPokemon = ref<SpeciesId | null>(null)
+    function getTile(x: number, y: number): Tile | undefined {
+        return map.value.get(toTileKey(x, y))
+    }
 
-    function movePokemon(id: keyof typeof SPECIES, x: number, y: number) {
-        const newTile = map.value.get(toTileKey(x, y))
-        if (!newTile || !newTile.canAcceptPokemon(id)) return
-        const oldTile = map.value.get(findPokemon(id))
+    const draggedSpeciesId = ref<SpeciesId | null>(null)
+
+    function movePokemon(speciesId: SpeciesId, x: number, y: number) {
+        const newTile = getTile(x, y)
+        if (!newTile || !newTile.canAcceptPokemon(speciesId)) return
+        const oldTile = findPokemon(speciesId)
         if (!oldTile) return
-        const pokemonIndex = oldTile.pokemon.findIndex((poke) => poke.id === id)
-        if (pokemonIndex === -1) return
-        const pokemon = oldTile.pokemon.splice(pokemonIndex, 1)[0]
+        const pokemon = oldTile.removePokemon(speciesId)
         if (!pokemon) return
         newTile.pokemon.push(pokemon)
     }
 
-    function findPokemon(id: keyof typeof SPECIES): string {
-        for (const [key, tile] of map.value)
-            if (tile.pokemon.some((pokemon) => pokemon.id === id)) return key
-        return '1,1'
+    function findPokemon(speciesId: SpeciesId): Tile | undefined {
+        for (const tile of map.value.values())
+            if (tile.pokemon.some((pokemon) => pokemon.speciesId === speciesId)) return tile
+        return undefined
     }
-    return { map, createTile, movePokemon, draggedPokemon }
+
+    function addPokemon(speciesId: SpeciesId, x: number, y: number) {
+        const destination = getTile(x, y)
+        if (!destination || !destination.canAcceptPokemon(speciesId) || findPokemon(speciesId))
+            return
+        destination.pokemon.push(new Pokemon(speciesId))
+    }
+
+    return { map, createTile, movePokemon, draggedPokemon: draggedSpeciesId, getTile, addPokemon }
 })
