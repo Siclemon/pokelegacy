@@ -11,6 +11,7 @@ export const BIOMES: Record<BiomeName, Biome> = {
             hype: 2,
             humidity: 3,
         },
+        constraints: ['walk', 'fly'],
     },
     forest: {
         name: 'forest',
@@ -22,5 +23,6 @@ export const BIOMES: Record<BiomeName, Biome> = {
             hype: 2,
             humidity: 4,
         },
+        constraints: ['walk', 'fly'],
     },
 }

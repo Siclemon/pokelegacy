@@ -1,25 +1,32 @@
 <script setup lang="ts">
 import type { Pokemon } from '@/classes/Pokemon'
+import { useGameStore } from '@/stores/game'
+import { seededRandom } from '@/utils'
 
 const props = defineProps<{ pokemon: Pokemon }>()
+const game = useGameStore()
 
-function handleDragstart(event: DragEvent) {
-    event.dataTransfer?.setData('pokeId', props.pokemon.id + '')
+function handleDragstart() {
+    game.draggedPokemon = props.pokemon.id
 }
+const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.id)() * 360})`
 </script>
 
 <template>
     <div
         class="pokemon"
-        draggable
+        draggable="true"
         @dragstart="handleDragstart"
-    ></div>
+    >
+        {{ pokemon.species.name }}
+    </div>
 </template>
 
 <style scoped>
 .pokemon {
-    height: 50px;
-    width: 50px;
-    background-color: sandybrown;
+    height: 45px;
+    width: 45px;
+    background-color: v-bind(color);
+    border-radius: 10%;
 }
 </style>

@@ -1,5 +1,14 @@
-import type { Biome, ResourceName, Resource, WeatherName, TileStatName, TileState } from '@/types'
+import type {
+    Biome,
+    ResourceName,
+    Resource,
+    WeatherName,
+    TileStatName,
+    TileState,
+    SpeciesId,
+} from '@/types'
 import type { Pokemon } from './Pokemon'
+import { SPECIES } from '@/data/species'
 
 export class Tile {
     x: number
@@ -25,5 +34,15 @@ export class Tile {
             stone: [],
         }
         this.state = 'explored'
+    }
+
+    canAcceptPokemon(pokemonId: SpeciesId): boolean {
+        if (this.pokemon.length === 3) return false
+        const species = SPECIES[pokemonId]
+        return this.biome.constraints.includes(species.mobility)
+    }
+
+    hasSpecies(pokemonId: SpeciesId): boolean {
+        return this.pokemon.some((pokemon) => pokemon.id === pokemonId)
     }
 }

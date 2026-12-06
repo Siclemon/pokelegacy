@@ -1,6 +1,9 @@
+import type { SPECIES } from './data/species'
+
 export interface Biome {
     name: BiomeName
     stats: Record<TileStatName, number>
+    constraints: Mobility[]
 }
 
 export type BiomeName = 'prairie' | 'forest'
@@ -20,7 +23,19 @@ export interface Resource {
     age: number
 }
 
-export type SkillName = 'farming' | 'gathering' | 'exploration' | 'combat' | 'building' | 'fire'
+export type SkillName =
+    | 'farming'
+    | 'gathering'
+    | 'exploration'
+    | 'combat'
+    | 'building'
+    | 'fire'
+    | 'smell'
+    | 'moving'
+    | 'delivery'
+    | 'synchronize'
+    | 'cut'
+    | 'dig'
 
 export interface Skill {
     name: SkillName
@@ -46,3 +61,5 @@ export interface Species {
 }
 
 export type TileState = 'explored' | 'unexplored'
+
+export type SpeciesId = keyof typeof SPECIES
