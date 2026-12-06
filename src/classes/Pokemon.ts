@@ -1,12 +1,13 @@
 import { SPECIES } from '@/data/species'
+import type { SpeciesId } from '@/types'
 
 export class Pokemon {
-    speciesId: keyof typeof SPECIES
+    speciesId: SpeciesId
     level: number
     xp: number
     happiness: number
 
-    constructor(id: keyof typeof SPECIES) {
+    constructor(id: SpeciesId) {
         this.speciesId = id
         this.level = 1
         this.xp = 0

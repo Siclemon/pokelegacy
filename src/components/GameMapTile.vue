@@ -11,26 +11,31 @@ const position = computed(() => `grid-row: ${props.tile.y}; grid-column: ${props
 const invalid = ref(false)
 
 function handleDrop() {
-    const draggedPokemon = game.draggedPokemon
-    if (!draggedPokemon) return
-    game.movePokemon(draggedPokemon, props.tile.x, props.tile.y)
-    game.draggedPokemon = null
+    const draggedSpeciesId = game.draggedSpeciesId
+    if (!draggedSpeciesId) return
+    game.movePokemon(draggedSpeciesId, props.tile.x, props.tile.y)
+    game.draggedSpeciesId = null
     invalid.value = false
 }
 
 function handleDragenter() {
-    const draggedPokemon = game.draggedPokemon
+    const draggedSpeciesId = game.draggedSpeciesId
     invalid.value =
-        draggedPokemon !== null &&
-        !props.tile.canAcceptPokemon(draggedPokemon) &&
-        !props.tile.hasSpecies(draggedPokemon)
+        draggedSpeciesId !== null &&
+        !props.tile.canAcceptPokemon(draggedSpeciesId) &&
+        !props.tile.hasSpecies(draggedSpeciesId)
 }
+
 function handleDragleave(event: DragEvent) {
     const tile = event.currentTarget
     const related = event.relatedTarget
     if (tile instanceof HTMLElement && related instanceof HTMLElement && tile.contains(related))
         return
     invalid.value = false
+}
+
+function handleDragover(event: DragEvent) {
+    if (!invalid.value) event.preventDefault()
 }
 </script>
 
@@ -39,7 +44,7 @@ function handleDragleave(event: DragEvent) {
         class="tile"
         :class="{ [tile.biome.name]: true, no: invalid }"
         :style="position"
-        @dragover.prevent
+        @dragover="handleDragover"
         @drop.prevent="handleDrop"
         @dragenter="handleDragenter"
         @dragleave="handleDragleave"
@@ -60,6 +65,7 @@ function handleDragleave(event: DragEvent) {
     flex-wrap: wrap;
     box-sizing: border-box;
     gap: 5px;
+    border: 1px solid #0001;
 }
 
 .prairie {

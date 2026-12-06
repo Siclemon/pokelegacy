@@ -8,8 +8,8 @@ const map = useGameStore().map
 <template>
     <div class="map">
         <GameMapTile
-            v-for="[id, tile] in map"
-            :key="id"
+            v-for="[key, tile] in map"
+            :key="key"
             :tile
         />
     </div>
