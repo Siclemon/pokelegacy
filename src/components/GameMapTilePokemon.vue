@@ -18,6 +18,7 @@ const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.speciesId)() * 360})`
         draggable="true"
         @dragstart="handleDragstart"
         @dragend="game.draggedSpeciesId = null"
+        @mouseenter="game.debug = pokemon"
     >
         {{ pokemon.species.name }}
         {{ +pokemon.hunger.toFixed(2) }}

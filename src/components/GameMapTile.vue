@@ -54,6 +54,7 @@ function handleDragover(event: DragEvent) {
         @drop.prevent="handleDrop"
         @dragenter="handleDragenter"
         @dragleave="handleDragleave"
+        @mouseenter="game.debug = tile"
     >
         <!-- <div style="width: 100%">gatherable: {{ +tile.gatherable.toFixed(2) }}</div>
         <div style="width: 100%">
