@@ -50,7 +50,7 @@ export const useGameStore = defineStore('game', () => {
 
     watch(running, () => {
         if (running.value) {
-            gameLoopId = setInterval(() => {
+            gameLoopId = window.setInterval(() => {
                 tick()
             }, 1000);
         }
@@ -67,7 +67,13 @@ export const useGameStore = defineStore('game', () => {
         for (const tile of map.value.values()) tile.tick()
     }
 
+    function updatePokemonSkillWeight(speciesId: SpeciesId, skillIndex: 0 | 1, newWeight: number) {
+        const pokemon = findPokemon(speciesId)?.pokemon.find(poke => poke.speciesId === speciesId)
+        if (!pokemon) return
+        pokemon.updateSkillWeight(skillIndex, newWeight)
+    }
+
     const debug = ref<Pokemon | Tile | null>(null)
 
-    return { map, createTile, movePokemon, draggedSpeciesId, getTile, addPokemon, running, tick, debug }
+    return { map, createTile, movePokemon, draggedSpeciesId, getTile, addPokemon, running, tick, debug, updatePokemonSkillWeight }
 })

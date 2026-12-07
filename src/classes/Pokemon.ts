@@ -49,4 +49,12 @@ export class Pokemon {
     feed(quantity: number) {
         this.hunger = Math.max(this.hunger - quantity, 0)
     }
+
+    updateSkillWeight(skillIndex: 0 | 1, newWeight: number) {
+        this.skillsWeights[skillIndex] = newWeight
+        const otherSkillIndex = skillIndex == 0 ? 1 : 0
+
+        if (newWeight + this.skillsWeights[otherSkillIndex]! > 1)
+            this.skillsWeights[otherSkillIndex] = 1 - newWeight
+    }
 }

@@ -72,9 +72,9 @@ function handleDragover(event: DragEvent) {
         </div>
         <div class="tile__pokemon">
             <GameMapTilePokemon
-                v-for="pokemon in tile.pokemon"
+                v-for="(pokemon, i) in tile.pokemon"
                 :key="pokemon.speciesId"
-                :pokemon
+                v-model="tile.pokemon[i]!"
             />
         </div>
     </div>
