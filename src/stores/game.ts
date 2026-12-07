@@ -8,8 +8,8 @@ import { ref, watch } from 'vue'
 export const useGameStore = defineStore('game', () => {
     const map = ref<Map<string, Tile>>(new Map())
 
-    function createTile(x: number, y: number, biome: BiomeName) {
-        map.value.set(toTileKey(x, y), new Tile(x, y, BIOMES[biome]))
+    function createTile(x: number, y: number, biome: BiomeName, wild: boolean) {
+        map.value.set(toTileKey(x, y), new Tile(x, y, BIOMES[biome], wild))
     }
 
     function toTileKey(x: number, y: number): string {

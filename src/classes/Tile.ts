@@ -21,7 +21,7 @@ export class Tile {
     state: TileState
     gatherable: number
 
-    constructor(x: number, y: number, biome: Biome) {
+    constructor(x: number, y: number, biome: Biome, wild: boolean) {
         this.x = x
         this.y = y
         this.biome = biome
@@ -34,7 +34,7 @@ export class Tile {
             wood: [],
             stone: [],
         }
-        this.state = 'explored'
+        this.state = wild ? { status: 'wild', explored: 0 } : { status: 'explored' }
         this.gatherable = 0
     }
 
@@ -58,6 +58,7 @@ export class Tile {
         this.ageResources()
         this.produce()
         this.gather()
+        this.explore()
         this.pokemon.forEach((pokemon) => pokemon.tick())
     }
 
@@ -103,6 +104,12 @@ export class Tile {
             quantity += pokemon.gatheringCapacity / 8
         }
         return Math.min(quantity, this.gatherable)
+    }
+
+    explore() {
+        if (this.state.status === 'explored') return
+        this.state.explored += this.pokemon.reduce((acc, poke) => acc + poke.exploringCapacity, 0)
+        if (this.state.explored >= 100) this.state = { status: 'explored' }
     }
 
     limitResourceQuantity(resourceName: ResourceName) {

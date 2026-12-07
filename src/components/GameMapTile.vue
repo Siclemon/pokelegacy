@@ -46,6 +46,7 @@ function handleDragover(event: DragEvent) {
         :class="{
             [tile.biome.name]: true,
             no: invalid,
+            wild: tile.state.status === 'wild',
         }"
         :style="position"
         @dragover="handleDragover"
@@ -106,6 +107,10 @@ function handleDragover(event: DragEvent) {
 
 .forest {
     background-color: green;
+}
+
+.wild {
+    filter: saturate(0.2);
 }
 
 .no {

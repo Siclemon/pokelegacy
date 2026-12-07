@@ -2,7 +2,7 @@ import type { SPECIES } from './data/species'
 
 export type TileStatName = 'heat' | 'brightness' | 'smell' | 'hype' | 'vegetation' | 'humidity'
 
-export type TileState = 'explored' | 'unexplored'
+export type TileState = { status: 'explored' } | { status: 'wild'; explored: number }
 
 export type BiomeName = 'prairie' | 'forest'
 
