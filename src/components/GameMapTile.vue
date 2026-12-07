@@ -3,6 +3,8 @@ import { Tile } from '@/classes/Tile'
 import GameMapTilePokemon from './GameMapTilePokemon.vue'
 import { computed, ref } from 'vue'
 import { useGameStore } from '@/stores/game.ts'
+import { reduceEachLeadingCommentRange } from 'typescript'
+import { acceptHMRUpdate } from 'pinia'
 
 const props = defineProps<{ tile: Tile }>()
 const game = useGameStore()
@@ -42,7 +44,10 @@ function handleDragover(event: DragEvent) {
 <template>
     <div
         class="tile"
-        :class="{ [tile.biome.name]: true, no: invalid }"
+        :class="{
+            [tile.biome.name]: true,
+            no: invalid,
+        }"
         :style="position"
         @dragover="handleDragover"
         @drop.prevent="handleDrop"
@@ -54,7 +59,10 @@ function handleDragover(event: DragEvent) {
             :key="pokemon.speciesId"
             :pokemon
         />
-        <div style="width: 100%">{{ tile.gatherable }}</div>
+        <div style="width: 100%">gatherable: {{ +tile.gatherable.toFixed(2) }}</div>
+        <div style="width: 100%">
+            food: {{ +tile.resources.food.reduce((acc, v) => acc + v.quantity, 0).toFixed(2) }}
+        </div>
     </div>
 </template>
 

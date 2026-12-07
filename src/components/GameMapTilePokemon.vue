@@ -20,6 +20,7 @@ const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.speciesId)() * 360})`
         @dragend="game.draggedSpeciesId = null"
     >
         {{ pokemon.species.name }}
+        {{ +pokemon.hunger.toFixed(2) }}
     </div>
 </template>
 

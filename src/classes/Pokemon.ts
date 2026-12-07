@@ -7,6 +7,7 @@ export class Pokemon {
     xp: number
     happiness: number
     skillsWeights: [number, number]
+    hunger: number
 
     constructor(id: SpeciesId) {
         this.speciesId = id
@@ -14,6 +15,7 @@ export class Pokemon {
         this.xp = 0
         this.happiness = 25
         this.skillsWeights = [0.5, 0.2]
+        this.hunger = 0
     }
 
     get species(): Species {
@@ -30,5 +32,17 @@ export class Pokemon {
 
     getSkillWeight(skill: SkillName): number {
         return this.skillsWeights[this.species.skills.indexOf(skill)] ?? 0
+    }
+
+    tick() {
+        this.hunger = Math.min(this.hunger + 0.02, 1)
+    }
+
+    get eat(): number {
+        return Math.max(this.hunger / 2, 0.02)
+    }
+
+    feed(quantity: number) {
+        this.hunger -= quantity
     }
 }

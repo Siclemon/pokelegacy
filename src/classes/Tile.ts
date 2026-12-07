@@ -57,6 +57,8 @@ export class Tile {
     tick() {
         this.produce()
         this.gather()
+        this.pokemon.forEach((pokemon) => pokemon.tick())
+        this.feedAll()
     }
 
     produce() {
@@ -77,7 +79,7 @@ export class Tile {
             farming += pokemon.getSkillWeight('farming')
         }
 
-        return this.stats.vegetation / 24 + farming / 8
+        return this.stats.vegetation / 100 + farming / 12
     }
 
     gather() {
@@ -93,5 +95,26 @@ export class Tile {
             quantity += pokemon.gatheringCapacity / 8
         }
         return Math.min(quantity, this.gatherable)
+    }
+
+    feedAll() {
+        for (const pokemon of this.pokemon) pokemon.feed(this.consume('food', pokemon.eat))
+    }
+
+    feedPokemon() { }
+
+    consume(resourceName: ResourceName, quantity: number): number {
+        const resource = this.resources[resourceName]
+        let consumedQuantity = 0
+
+        for (const unit of resource) {
+            const consumed = Math.min(quantity, unit.quantity)
+            quantity -= consumed
+            unit.quantity -= consumed
+            consumedQuantity += consumed
+            if (quantity <= 0) break
+        }
+        this.resources[resourceName] = resource.filter((res) => res.quantity > 0)
+        return consumedQuantity
     }
 }
