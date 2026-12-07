@@ -55,10 +55,18 @@ export class Tile {
     }
 
     tick() {
+        this.ageResources()
         this.produce()
         this.gather()
         this.pokemon.forEach((pokemon) => pokemon.tick())
-        this.feedAll()
+        this.feedAllPokemon()
+    }
+
+    ageResources() {
+        for (const resource of Object.values(this.resources))
+            for (const unit of resource) {
+                unit.age++
+            }
     }
 
     produce() {
@@ -87,6 +95,7 @@ export class Tile {
         if (tickGathering <= 0) return
         this.gatherable -= tickGathering
         this.resources.food.push({ age: 0, quantity: tickGathering })
+        this.limitResourceQuantity('food')
     }
 
     get gathering(): number {
@@ -97,24 +106,29 @@ export class Tile {
         return Math.min(quantity, this.gatherable)
     }
 
-    feedAll() {
-        for (const pokemon of this.pokemon) pokemon.feed(this.consume('food', pokemon.eat))
+    limitResourceQuantity(resourceName: ResourceName) {
+        const resource = this.resources[resourceName]
+        let overflow = resource.reduce((res, v) => res + v.quantity, 0) - 10
+        if (overflow <= 0) return
+        this.useResource(resourceName, overflow)
     }
 
-    feedPokemon() { }
+    feedAllPokemon() {
+        for (const pokemon of this.pokemon) pokemon.feed(this.useResource('food', pokemon.eat))
+    }
 
-    consume(resourceName: ResourceName, quantity: number): number {
+    useResource(resourceName: ResourceName, quantity: number): number {
         const resource = this.resources[resourceName]
-        let consumedQuantity = 0
+        let totalUsed = 0
 
         for (const unit of resource) {
-            const consumed = Math.min(quantity, unit.quantity)
-            quantity -= consumed
-            unit.quantity -= consumed
-            consumedQuantity += consumed
+            const used = Math.min(quantity, unit.quantity)
+            quantity -= used
+            unit.quantity -= used
+            totalUsed += used
             if (quantity <= 0) break
         }
         this.resources[resourceName] = resource.filter((res) => res.quantity > 0)
-        return consumedQuantity
+        return totalUsed
     }
 }
