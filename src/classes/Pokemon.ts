@@ -14,7 +14,7 @@ export class Pokemon {
         this.level = 1
         this.xp = 0
         this.happiness = 25
-        this.skillsWeights = [0.5, 0.2]
+        this.skillsWeights = [0.7, 0.0]
         this.hunger = 0
     }
 
@@ -27,11 +27,15 @@ export class Pokemon {
     }
 
     get gatheringCapacity(): number {
-        return this.getSkillWeight('gathering') + this.unusedSkillWeight / 2.5
+        return this.getSkillPower('gathering') + this.unusedSkillWeight / 2.5
     }
 
     getSkillWeight(skill: SkillName): number {
         return this.skillsWeights[this.species.skills.indexOf(skill)] ?? 0
+    }
+
+    getSkillPower(skill: SkillName): number {
+        return this.getSkillWeight(skill) * (1 + this.level / 10)
     }
 
     tick() {
@@ -43,6 +47,6 @@ export class Pokemon {
     }
 
     feed(quantity: number) {
-        this.hunger -= quantity
+        this.hunger = Math.max(this.hunger - quantity, 0)
     }
 }

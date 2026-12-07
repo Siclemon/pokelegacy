@@ -3,7 +3,7 @@ import { Tile } from '@/classes/Tile'
 import { BIOMES } from '@/data/biomes'
 import type { BiomeName, SpeciesId } from '@/types'
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 export const useGameStore = defineStore('game', () => {
     const map = ref<Map<string, Tile>>(new Map())
@@ -45,6 +45,20 @@ export const useGameStore = defineStore('game', () => {
         destination.pokemon.push(new Pokemon(speciesId))
     }
 
+    const running = ref<boolean>()
+    let gameLoopId = 0
+
+    watch(running, () => {
+        if (running.value) {
+            gameLoopId = setInterval(() => {
+                tick()
+            }, 1000);
+        }
+        else {
+            clearInterval(gameLoopId)
+        }
+    })
+
     function tick() {
         tickTiles()
     }
@@ -53,5 +67,5 @@ export const useGameStore = defineStore('game', () => {
         for (const tile of map.value.values()) tile.tick()
     }
 
-    return { map, createTile, movePokemon, draggedSpeciesId, getTile, addPokemon, tick }
+    return { map, createTile, movePokemon, draggedSpeciesId, getTile, addPokemon, running, tick }
 })

@@ -74,12 +74,12 @@ export class Tile {
         )
             return 0
 
-        let farming = 0
+        let farmingWork = 0
         for (const pokemon of this.pokemon) {
-            farming += pokemon.getSkillWeight('farming')
+            farmingWork += pokemon.getSkillPower('farming')
         }
 
-        return this.stats.vegetation / 100 + farming / 12
+        return this.stats.vegetation / 120 + farmingWork / 12
     }
 
     gather() {
