@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { useGameStore } from '@/stores/game.ts'
 import { reduceEachLeadingCommentRange } from 'typescript'
 import { acceptHMRUpdate } from 'pinia'
+import GameMapTileStack from './GameMapTileStack.vue'
 
 const props = defineProps<{ tile: Tile }>()
 const game = useGameStore()
@@ -54,14 +55,26 @@ function handleDragover(event: DragEvent) {
         @dragenter="handleDragenter"
         @dragleave="handleDragleave"
     >
-        <GameMapTilePokemon
-            v-for="pokemon in tile.pokemon"
-            :key="pokemon.speciesId"
-            :pokemon
-        />
-        <div style="width: 100%">gatherable: {{ +tile.gatherable.toFixed(2) }}</div>
+        <!-- <div style="width: 100%">gatherable: {{ +tile.gatherable.toFixed(2) }}</div>
         <div style="width: 100%">
             food: {{ +tile.resources.food.reduce((acc, v) => acc + v.quantity, 0).toFixed(2) }}
+        </div> -->
+        <div class="tile__resources">
+            <GameMapTileStack
+                :value="tile.gatherable"
+                type="gatherable"
+            />
+            <GameMapTileStack
+                :value="tile.resources.food.reduce((acc, v) => acc + v.quantity, 0)"
+                type="food"
+            />
+        </div>
+        <div class="tile__pokemon">
+            <GameMapTilePokemon
+                v-for="pokemon in tile.pokemon"
+                :key="pokemon.speciesId"
+                :pokemon
+            />
         </div>
     </div>
 </template>
@@ -71,10 +84,25 @@ function handleDragover(event: DragEvent) {
     height: 150px;
     width: 150px;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    justify-content: space-between;
     box-sizing: border-box;
     gap: 5px;
+    padding: 3px;
     border: 1px solid #0001;
+}
+
+.tile__resources {
+    height: 60px;
+    display: flex;
+    gap: 3px;
+    align-self: end;
+}
+
+.tile__pokemon {
+    display: flex;
+    justify-content: start;
+    gap: 3px;
 }
 
 .prairie {
