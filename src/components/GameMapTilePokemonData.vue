@@ -2,7 +2,7 @@
 import { Pokemon } from '@/classes/Pokemon'
 import GameMapTilePokemonDataSkill from './GameMapTilePokemonDataSkill.vue'
 
-const props = defineProps<{ pokemon: Pokemon }>()
+defineProps<{ pokemon: Pokemon }>()
 </script>
 
 <template>

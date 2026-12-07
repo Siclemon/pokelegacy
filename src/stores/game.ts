@@ -52,28 +52,77 @@ export const useGameStore = defineStore('game', () => {
         if (running.value) {
             gameLoopId = window.setInterval(() => {
                 tick()
-            }, 1000);
-        }
-        else {
+            }, 1000)
+        } else {
             clearInterval(gameLoopId)
         }
     })
 
     function tick() {
         tickTiles()
+        feedAllPokemon()
     }
 
     function tickTiles() {
         for (const tile of map.value.values()) tile.tick()
     }
 
+    function feedAllPokemon() {
+        const stillHungry: { pokemon: Pokemon; tile: Tile }[] = []
+        for (const tile of map.value.values())
+            for (const pokemon of tile.pokemon) {
+                const needed = pokemon.eat
+                const eaten = pokemon.feed(tile.useResource('food', needed))
+                if (eaten < needed) stillHungry.push({ pokemon, tile })
+            }
+
+        for (const hungry of stillHungry) {
+            const pokemon = hungry.pokemon
+            let needed = pokemon.eat
+            const neighboringTiles = getNeighbors(hungry.tile)
+            for (const neighboringTile of neighboringTiles) {
+                const eaten = pokemon.feed(neighboringTile.useResource('food', needed))
+                needed -= eaten
+                if (needed <= 0) break
+            }
+        }
+    }
+
+    function getNeighbors(tile: Tile): Tile[] {
+        const neighbors: Tile[] = []
+        const { x, y } = tile
+        const neighborsOffsets = [
+            { x: -1, y: 0 },
+            { x: +1, y: 0 },
+            { x: 0, y: -1 },
+            { x: 0, y: +1 },
+        ]
+        for (const nb of neighborsOffsets) {
+            const neighbor: Tile | undefined = getTile(x + nb.x, y + nb.y)
+            if (!neighbor) continue
+            neighbors.push(neighbor)
+        }
+        return neighbors
+    }
+
     function updatePokemonSkillWeight(speciesId: SpeciesId, skillIndex: 0 | 1, newWeight: number) {
-        const pokemon = findPokemon(speciesId)?.pokemon.find(poke => poke.speciesId === speciesId)
+        const pokemon = findPokemon(speciesId)?.pokemon.find((poke) => poke.speciesId === speciesId)
         if (!pokemon) return
         pokemon.updateSkillWeight(skillIndex, newWeight)
     }
 
     const debug = ref<Pokemon | Tile | null>(null)
 
-    return { map, createTile, movePokemon, draggedSpeciesId, getTile, addPokemon, running, tick, debug, updatePokemonSkillWeight }
+    return {
+        map,
+        createTile,
+        movePokemon,
+        draggedSpeciesId,
+        getTile,
+        addPokemon,
+        running,
+        tick,
+        debug,
+        updatePokemonSkillWeight,
+    }
 })

@@ -43,11 +43,13 @@ export class Pokemon {
     }
 
     get eat(): number {
-        return Math.max(this.hunger / 2, 0.02)
+        return Math.max(this.hunger / 3, 0.02)
     }
 
-    feed(quantity: number) {
-        this.hunger = Math.max(this.hunger - quantity, 0)
+    feed(quantity: number): number {
+        const eaten = Math.min(this.hunger, quantity)
+        this.hunger -= eaten
+        return eaten
     }
 
     updateSkillWeight(skillIndex: 0 | 1, newWeight: number) {

@@ -59,7 +59,6 @@ export class Tile {
         this.produce()
         this.gather()
         this.pokemon.forEach((pokemon) => pokemon.tick())
-        this.feedAllPokemon()
     }
 
     ageResources() {
@@ -108,13 +107,9 @@ export class Tile {
 
     limitResourceQuantity(resourceName: ResourceName) {
         const resource = this.resources[resourceName]
-        let overflow = resource.reduce((res, v) => res + v.quantity, 0) - 10
+        const overflow = resource.reduce((res, v) => res + v.quantity, 0) - 10
         if (overflow <= 0) return
         this.useResource(resourceName, overflow)
-    }
-
-    feedAllPokemon() {
-        for (const pokemon of this.pokemon) pokemon.feed(this.useResource('food', pokemon.eat))
     }
 
     useResource(resourceName: ResourceName, quantity: number): number {

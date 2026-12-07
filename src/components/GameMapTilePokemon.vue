@@ -3,17 +3,15 @@ import { Pokemon } from '@/classes/Pokemon'
 import { useGameStore } from '@/stores/game'
 import { seededRandom } from '@/utils'
 import GameMapTilePokemonData from './GameMapTilePokemonData.vue'
-import { ref } from 'vue'
 
-const pokemon = defineModel<Pokemon>({ required: true, type: Pokemon })
+const props = defineProps<{ pokemon: Pokemon }>()
 const game = useGameStore()
-const pokemonData = ref(false)
-const tooltipId = `data${pokemon.value.speciesId}`
+const tooltipId = `data${props.pokemon.speciesId}`
 
 function handleDragstart() {
-    game.draggedSpeciesId = pokemon.value.speciesId
+    game.draggedSpeciesId = props.pokemon.speciesId
 }
-const color = `oklch(0.8 0.15 ${seededRandom(pokemon.value.speciesId)() * 360})`
+const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.speciesId)() * 360})`
 </script>
 
 <template>

@@ -3,8 +3,6 @@ import { Tile } from '@/classes/Tile'
 import GameMapTilePokemon from './GameMapTilePokemon.vue'
 import { computed, ref } from 'vue'
 import { useGameStore } from '@/stores/game.ts'
-import { reduceEachLeadingCommentRange } from 'typescript'
-import { acceptHMRUpdate } from 'pinia'
 import GameMapTileStack from './GameMapTileStack.vue'
 
 const props = defineProps<{ tile: Tile }>()
@@ -56,10 +54,6 @@ function handleDragover(event: DragEvent) {
         @dragleave="handleDragleave"
         @mouseenter="game.debug = tile"
     >
-        <!-- <div style="width: 100%">gatherable: {{ +tile.gatherable.toFixed(2) }}</div>
-        <div style="width: 100%">
-            food: {{ +tile.resources.food.reduce((acc, v) => acc + v.quantity, 0).toFixed(2) }}
-        </div> -->
         <div class="tile__resources">
             <GameMapTileStack
                 :value="tile.gatherable"
@@ -72,9 +66,9 @@ function handleDragover(event: DragEvent) {
         </div>
         <div class="tile__pokemon">
             <GameMapTilePokemon
-                v-for="(pokemon, i) in tile.pokemon"
+                v-for="pokemon in tile.pokemon"
                 :key="pokemon.speciesId"
-                v-model="tile.pokemon[i]!"
+                :pokemon
             />
         </div>
     </div>
