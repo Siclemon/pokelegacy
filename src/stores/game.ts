@@ -1,17 +1,30 @@
 import { Pokemon } from '@/classes/Pokemon'
 import { Tile } from '@/classes/Tile'
+import { WildPokemon } from '@/classes/WildPokemon'
 import { BIOMES } from '@/data/biomes'
 import type { BiomeName, SpeciesId } from '@/types'
+import { randomElement, remove } from '@/utils'
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 
 export const useGameStore = defineStore('game', () => {
     const map = ref<Map<string, Tile>>(new Map())
-
     const minCoordinates = ref<{ x: number; y: number }>({ x: 1, y: 1 })
 
-    function createTile(x: number, y: number, biome: BiomeName, wild: boolean) {
-        map.value.set(toTileKey(x, y), new Tile(x, y, BIOMES[biome], wild))
+    function createTile(x: number, y: number, biome: BiomeName, wild: boolean, pokemon?: WildPokemon) {
+        map.value.set(toTileKey(x, y), new Tile(x, y, BIOMES[biome], wild, pokemon))
+    }
+
+    function createWildTile(x: number, y: number, biome: BiomeName) {
+        const wildPoolSize = wildPokemonPool.value.length
+        if (wildPoolSize === 0) return createTile(x, y, biome, true)
+        let pokemon: WildPokemon | undefined = undefined
+        if (Math.random() < wildPoolSize / 10) {
+            const speciesId = randomElement(wildPokemonPool.value)
+            pokemon = new WildPokemon(speciesId)
+            remove(wildPokemonPool.value, speciesId)
+        }
+        createTile(x, y, biome, true, pokemon)
     }
 
     function toTileKey(x: number, y: number): string {
@@ -123,7 +136,7 @@ export const useGameStore = defineStore('game', () => {
         for (const adj of adjacentCoordinates) {
             const adjacentTile: Tile | undefined = getTile(adj.x, adj.y)
             if (adjacentTile) continue
-            createTile(adj.x, adj.y, 'prairie', true)
+            createWildTile(adj.x, adj.y, 'prairie')
             if (adj.x < minCoordinates.value.x) minCoordinates.value.x = adj.x
             if (adj.y < minCoordinates.value.y) minCoordinates.value.y = adj.y
         }
@@ -134,6 +147,9 @@ export const useGameStore = defineStore('game', () => {
         if (!pokemon) return
         pokemon.updateSkillWeight(skillIndex, newWeight)
     }
+
+    const availablePokemonPool = ref<SpeciesId[]>([])
+    const wildPokemonPool = ref<SpeciesId[]>([610])
 
     const debug = ref<Pokemon | Tile | null>(null)
 
@@ -151,5 +167,6 @@ export const useGameStore = defineStore('game', () => {
         generateBorderTiles,
         minCoordinates,
         generateAdjacentTiles,
+        wildPokemonPool
     }
 })

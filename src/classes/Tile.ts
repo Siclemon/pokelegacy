@@ -10,6 +10,7 @@ import type {
 import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
 import { useGameStore } from '@/stores/game'
+import { WildPokemon } from './WildPokemon'
 
 export class Tile {
     x: number
@@ -23,8 +24,9 @@ export class Tile {
     gatherable: number
     static exporationRateCounter = 1
     explorationRate: number
+    wildPokemon?: WildPokemon
 
-    constructor(x: number, y: number, biome: Biome, wild: boolean) {
+    constructor(x: number, y: number, biome: Biome, wild: boolean, wildPokemon?: WildPokemon) {
         this.x = x
         this.y = y
         this.biome = biome
@@ -39,7 +41,8 @@ export class Tile {
         }
         this.state = wild ? { status: 'wild', explored: 0 } : { status: 'explored' }
         this.gatherable = 0
-        this.explorationRate = Tile.exporationRateCounter -= 0.01
+        this.explorationRate = Tile.exporationRateCounter *= 0.99
+        if (wildPokemon) this.wildPokemon = wildPokemon
     }
 
     canAcceptPokemon(speciesId: SpeciesId): boolean {
@@ -112,7 +115,9 @@ export class Tile {
 
     explore() {
         if (this.state.status === 'explored') return
-        this.state.explored += this.pokemon.reduce((acc, poke) => acc + poke.exploringCapacity, 0) * this.explorationRate
+        this.state.explored +=
+            this.pokemon.reduce((acc, poke) => acc + poke.exploringCapacity, 0) *
+            this.explorationRate
         if (this.state.explored < 100) return
         this.state = { status: 'explored' }
         useGameStore().generateAdjacentTiles(this)

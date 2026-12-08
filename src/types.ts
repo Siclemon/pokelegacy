@@ -29,16 +29,26 @@ export interface Resource {
 export type SkillName =
     | 'farming'
     | 'gathering'
+    | 'cut'
+    | 'dig'
+    | 'cooking'
     | 'exploration'
     | 'combat'
     | 'building'
     | 'fire'
     | 'smell'
+    | 'heat'
+    | 'cold'
+    | 'weather'
+    | 'terraforming'
     | 'moving'
     | 'delivery'
+    | 'sharing'
     | 'synchronize'
-    | 'cut'
-    | 'dig'
+    | 'chief'
+    | 'music'
+    | 'dance'
+    | 'heal'
 
 export interface Skill {
     name: SkillName
@@ -62,6 +72,13 @@ export interface Species {
     preferences: Record<TileStatName, Preference>
     mobility: Mobility
     evolution?: number
+    wildStats?: WildStats
 }
 
 export type SpeciesId = keyof typeof SPECIES
+
+export interface WildStats {
+    power: number
+    health: number
+    biomes: BiomeName[]
+}

@@ -136,4 +136,42 @@ export const SPECIES = {
             },
         },
     },
+    610: {
+        id: 610,
+        name: 'Axew',
+        skills: ['cut', 'chief'],
+        ability: 'idk',
+        mobility: 'walk',
+        preferences: {
+            heat: {
+                min: 2,
+                max: 8,
+            },
+            brightness: {
+                min: 0,
+                max: 10,
+            },
+            smell: {
+                min: 1,
+                max: 10,
+            },
+            hype: {
+                min: 4,
+                max: 8,
+            },
+            vegetation: {
+                min: 0,
+                max: 10,
+            },
+            humidity: {
+                min: 2,
+                max: 8,
+            },
+        },
+        wildStats: {
+            power: 0.5,
+            health: 5,
+            biomes: ['prairie', 'forest'],
+        },
+    },
 } satisfies Record<number, Species>

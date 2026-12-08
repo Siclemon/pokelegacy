@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { TrackOpTypes } from 'vue'
 import GameMap from './components/GameMap.vue'
 import { useGameStore } from './stores/game'
 
@@ -20,6 +21,7 @@ game.addPokemon(335, 1, 1)
     <GameMap />
     <button @click="game.running = !game.running">{{ game.running ? 'ON' : 'OFF' }}</button>
     <button @click="game.tick">tick</button>
+    <button @click="for (let i = 0; i < 10; i++) game.tick()">tick * 10</button>
     <pre style="position: absolute; right: 100px; top: 0">{{ game.debug }}</pre>
 </template>
 
