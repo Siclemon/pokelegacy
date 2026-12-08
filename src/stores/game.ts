@@ -11,7 +11,13 @@ export const useGameStore = defineStore('game', () => {
     const map = ref<Map<string, Tile>>(new Map())
     const minCoordinates = ref<{ x: number; y: number }>({ x: 1, y: 1 })
 
-    function createTile(x: number, y: number, biome: BiomeName, wild: boolean, pokemon?: WildPokemon) {
+    function createTile(
+        x: number,
+        y: number,
+        biome: BiomeName,
+        wild: boolean,
+        pokemon?: WildPokemon,
+    ) {
         map.value.set(toTileKey(x, y), new Tile(x, y, BIOMES[biome], wild, pokemon))
     }
 
@@ -79,7 +85,17 @@ export const useGameStore = defineStore('game', () => {
     }
 
     function tickTiles() {
-        for (const tile of map.value.values()) tile.tick()
+        for (const tile of map.value.values()) {
+            const tileState = tile.state.status
+            tile.tick()
+            if (tileState != tile.state.status) generateAdjacentTiles(tile)
+            if (tile.wildPokemon?.isDefeated) {
+                const speciesId = tile.wildPokemon.speciesId
+                tile.wildPokemon = undefined
+                remove(wildPokemonPool.value, speciesId)
+                availablePokemonPool.value.push(speciesId)
+            }
+        }
     }
 
     function feedAllPokemon() {
@@ -151,7 +167,7 @@ export const useGameStore = defineStore('game', () => {
     const availablePokemonPool = ref<SpeciesId[]>([])
     const wildPokemonPool = ref<SpeciesId[]>([610])
 
-    const debug = ref<Pokemon | Tile | null>(null)
+    const debug = ref<Pokemon | Tile | WildPokemon | null>(null)
 
     return {
         map,
@@ -167,6 +183,6 @@ export const useGameStore = defineStore('game', () => {
         generateBorderTiles,
         minCoordinates,
         generateAdjacentTiles,
-        wildPokemonPool
+        wildPokemonPool,
     }
 })

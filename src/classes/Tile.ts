@@ -9,7 +9,6 @@ import type {
 } from '@/types'
 import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
-import { useGameStore } from '@/stores/game'
 import { WildPokemon } from './WildPokemon'
 
 export class Tile {
@@ -62,10 +61,15 @@ export class Tile {
     }
 
     tick() {
-        this.ageResources()
-        this.produce()
-        this.gather()
-        this.explore()
+        if (this.state.status === 'explored') {
+            this.ageResources()
+            this.produce()
+            this.gather()
+        } else {
+            if (this.wildPokemon && this.state.explored >= this.wildPokemon.spawnThreshold)
+                this.fightWild()
+            else this.explore()
+        }
         this.pokemon.forEach((pokemon) => pokemon.tick())
     }
 
@@ -118,9 +122,11 @@ export class Tile {
         this.state.explored +=
             this.pokemon.reduce((acc, poke) => acc + poke.exploringCapacity, 0) *
             this.explorationRate
-        if (this.state.explored < 100) return
-        this.state = { status: 'explored' }
-        useGameStore().generateAdjacentTiles(this)
+        if (this.state.explored >= 100) this.state = { status: 'explored' }
+    }
+
+    fightWild() {
+        this.wildPokemon!.health -= this.pokemon.reduce((acc, poke) => acc + poke.combatCapacity, 0)
     }
 
     limitResourceQuantity(resourceName: ResourceName) {

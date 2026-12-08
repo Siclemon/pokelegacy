@@ -5,11 +5,11 @@ import { computed, ref } from 'vue'
 import { useGameStore } from '@/stores/game.ts'
 import GameMapTileStack from './GameMapTileStack.vue'
 import GameMapTileExploringProgress from './GameMapTileExploringProgress.vue'
+import GameMapTileWildPokemon from './GameMapTileWildPokemon.vue'
 
 const props = defineProps<{ tile: Tile }>()
 const game = useGameStore()
 
-// const position = computed(() => `grid-row: ${props.tile.y}; grid-column: ${props.tile.x}`)
 const invalid = ref(false)
 
 function handleDrop() {
@@ -39,6 +39,13 @@ function handleDragleave(event: DragEvent) {
 function handleDragover(event: DragEvent) {
     if (!invalid.value) event.preventDefault()
 }
+
+const showWildPokemon = computed(
+    () =>
+        props.tile.wildPokemon &&
+        props.tile.state.status === 'wild' &&
+        props.tile.state.explored >= props.tile.wildPokemon.spawnThreshold,
+)
 </script>
 
 <template>
@@ -68,10 +75,17 @@ function handleDragover(event: DragEvent) {
                 type="food"
             />
         </div>
-        <GameMapTileExploringProgress
-            v-if="tile.state.status === 'wild' && tile.state.explored > 0"
-            :value="tile.state.explored"
-        />
+        <template v-if="tile.state.status === 'wild'">
+            <GameMapTileExploringProgress
+                v-if="tile.state.explored > 0"
+                :value="tile.state.explored"
+            />
+            <GameMapTileWildPokemon
+                v-if="showWildPokemon"
+                :pokemon="tile.wildPokemon!"
+                @mouseenter="game.debug = tile.wildPokemon!"
+            />
+        </template>
         <div class="tile__pokemon">
             <GameMapTilePokemon
                 v-for="pokemon in tile.pokemon"

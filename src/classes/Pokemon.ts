@@ -34,6 +34,10 @@ export class Pokemon {
         return this.getSkillPower('exploration') + 1
     }
 
+    get combatCapacity(): number {
+        return (this.getSkillPower('combat') + 1) / 10
+    }
+
     getSkillWeight(skill: SkillName): number {
         return this.skillsWeights[this.species.skills.indexOf(skill)] ?? 0
     }
