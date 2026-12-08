@@ -4,11 +4,12 @@ import GameMapTilePokemon from './GameMapTilePokemon.vue'
 import { computed, ref } from 'vue'
 import { useGameStore } from '@/stores/game.ts'
 import GameMapTileStack from './GameMapTileStack.vue'
+import GameMapTileExploringProgress from './GameMapTileExploringProgress.vue'
 
 const props = defineProps<{ tile: Tile }>()
 const game = useGameStore()
 
-const position = computed(() => `grid-row: ${props.tile.y}; grid-column: ${props.tile.x}`)
+// const position = computed(() => `grid-row: ${props.tile.y}; grid-column: ${props.tile.x}`)
 const invalid = ref(false)
 
 function handleDrop() {
@@ -48,14 +49,16 @@ function handleDragover(event: DragEvent) {
             no: invalid,
             wild: tile.state.status === 'wild',
         }"
-        :style="position"
         @dragover="handleDragover"
         @drop.prevent="handleDrop"
         @dragenter="handleDragenter"
         @dragleave="handleDragleave"
         @mouseenter="game.debug = tile"
     >
-        <div class="tile__resources">
+        <div
+            class="tile__resources"
+            v-if="tile.state.status === 'explored'"
+        >
             <GameMapTileStack
                 :value="tile.gatherable"
                 type="gatherable"
@@ -65,6 +68,10 @@ function handleDragover(event: DragEvent) {
                 type="food"
             />
         </div>
+        <GameMapTileExploringProgress
+            v-if="tile.state.status === 'wild' && tile.state.explored > 0"
+            :value="tile.state.explored"
+        />
         <div class="tile__pokemon">
             <GameMapTilePokemon
                 v-for="pokemon in tile.pokemon"
@@ -86,6 +93,8 @@ function handleDragover(event: DragEvent) {
     gap: 5px;
     padding: 3px;
     border: 1px solid #0001;
+    grid-row: v-bind('tile.x + (1-game.minCoordinates.x)');
+    grid-column: v-bind('tile.y + (1-game.minCoordinates.y)');
 }
 
 .tile__resources {
@@ -110,7 +119,19 @@ function handleDragover(event: DragEvent) {
 }
 
 .wild {
-    filter: saturate(0.2);
+    position: relative;
+}
+
+.wild::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-color: black;
+    mix-blend-mode: hue;
+    pointer-events: none;
 }
 
 .no {

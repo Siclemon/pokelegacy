@@ -9,6 +9,7 @@ import type {
 } from '@/types'
 import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
+import { useGameStore } from '@/stores/game'
 
 export class Tile {
     x: number
@@ -20,6 +21,8 @@ export class Tile {
     weather: WeatherName
     state: TileState
     gatherable: number
+    static exporationRateCounter = 1
+    explorationRate: number
 
     constructor(x: number, y: number, biome: Biome, wild: boolean) {
         this.x = x
@@ -36,6 +39,7 @@ export class Tile {
         }
         this.state = wild ? { status: 'wild', explored: 0 } : { status: 'explored' }
         this.gatherable = 0
+        this.explorationRate = Tile.exporationRateCounter -= 0.01
     }
 
     canAcceptPokemon(speciesId: SpeciesId): boolean {
@@ -108,8 +112,10 @@ export class Tile {
 
     explore() {
         if (this.state.status === 'explored') return
-        this.state.explored += this.pokemon.reduce((acc, poke) => acc + poke.exploringCapacity, 0)
-        if (this.state.explored >= 100) this.state = { status: 'explored' }
+        this.state.explored += this.pokemon.reduce((acc, poke) => acc + poke.exploringCapacity, 0) * this.explorationRate
+        if (this.state.explored < 100) return
+        this.state = { status: 'explored' }
+        useGameStore().generateAdjacentTiles(this)
     }
 
     limitResourceQuantity(resourceName: ResourceName) {

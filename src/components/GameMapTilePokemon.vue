@@ -42,5 +42,6 @@ const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.speciesId)() * 360})`
     border-radius: 10%;
     border: none;
     text-align: left;
+    position: relative;
 }
 </style>

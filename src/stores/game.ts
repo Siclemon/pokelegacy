@@ -8,6 +8,8 @@ import { ref, watch } from 'vue'
 export const useGameStore = defineStore('game', () => {
     const map = ref<Map<string, Tile>>(new Map())
 
+    const minCoordinates = ref<{ x: number; y: number }>({ x: 1, y: 1 })
+
     function createTile(x: number, y: number, biome: BiomeName, wild: boolean) {
         map.value.set(toTileKey(x, y), new Tile(x, y, BIOMES[biome], wild))
     }
@@ -79,7 +81,7 @@ export const useGameStore = defineStore('game', () => {
         for (const hungry of stillHungry) {
             const pokemon = hungry.pokemon
             let needed = pokemon.eat
-            const neighboringTiles = getNeighbors(hungry.tile)
+            const neighboringTiles = getAdjacentTiles(hungry.tile)
             for (const neighboringTile of neighboringTiles) {
                 const eaten = pokemon.feed(neighboringTile.useResource('food', needed))
                 needed -= eaten
@@ -88,21 +90,43 @@ export const useGameStore = defineStore('game', () => {
         }
     }
 
-    function getNeighbors(tile: Tile): Tile[] {
-        const neighbors: Tile[] = []
+    function getAdjacentTiles(tile: Tile): Tile[] {
+        const adjacentTiles: Tile[] = []
         const { x, y } = tile
-        const neighborsOffsets = [
-            { x: -1, y: 0 },
-            { x: +1, y: 0 },
-            { x: 0, y: -1 },
-            { x: 0, y: +1 },
+        const adjacentCoordinates = [
+            { x: x - 1, y: y + 0 },
+            { x: x + 1, y: y + 0 },
+            { x: x + 0, y: y - 1 },
+            { x: x + 0, y: y + 1 },
         ]
-        for (const nb of neighborsOffsets) {
-            const neighbor: Tile | undefined = getTile(x + nb.x, y + nb.y)
-            if (!neighbor) continue
-            neighbors.push(neighbor)
+        for (const adj of adjacentCoordinates) {
+            const adjacentTile: Tile | undefined = getTile(adj.x, adj.y)
+            if (!adjacentTile) continue
+            adjacentTiles.push(adjacentTile)
         }
-        return neighbors
+        return adjacentTiles
+    }
+
+    function generateBorderTiles() {
+        for (const tile of map.value.values())
+            if (tile.state.status === 'explored') generateAdjacentTiles(tile)
+    }
+
+    function generateAdjacentTiles(tile: Tile) {
+        const { x, y } = tile
+        const adjacentCoordinates = [
+            { x: x - 1, y: y + 0 },
+            { x: x + 1, y: y + 0 },
+            { x: x + 0, y: y - 1 },
+            { x: x + 0, y: y + 1 },
+        ]
+        for (const adj of adjacentCoordinates) {
+            const adjacentTile: Tile | undefined = getTile(adj.x, adj.y)
+            if (adjacentTile) continue
+            createTile(adj.x, adj.y, 'prairie', true)
+            if (adj.x < minCoordinates.value.x) minCoordinates.value.x = adj.x
+            if (adj.y < minCoordinates.value.y) minCoordinates.value.y = adj.y
+        }
     }
 
     function updatePokemonSkillWeight(speciesId: SpeciesId, skillIndex: 0 | 1, newWeight: number) {
@@ -124,5 +148,8 @@ export const useGameStore = defineStore('game', () => {
         tick,
         debug,
         updatePokemonSkillWeight,
+        generateBorderTiles,
+        minCoordinates,
+        generateAdjacentTiles,
     }
 })
