@@ -84,6 +84,6 @@ export interface WildStats {
 }
 
 export interface Bounds {
-    min?: number,
-    max?: number,
+    min?: number
+    max?: number
 }

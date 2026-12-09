@@ -25,18 +25,19 @@ defineProps<{ pokemon: Pokemon }>()
                 :skill-index="1"
             />
         </div>
-        Happiness: {{ pokemon.happiness * 100 }}/100
+        Happiness: {{ (pokemon.happiness * 100).toFixed(1) }}/100
         <ProgressBar
             :value="pokemon.happiness"
             :height="5"
             :width="120"
-            fill-color="yellow"
+            fill-color="pink"
         />
         <ProgressBar
-            :value="pokemon.happiness"
-            :height="50"
-            :width="12"
-            fill-color="yellow"
+            :value="pokemon.hunger"
+            :height="5"
+            :width="120"
+            fill-color="orange"
+            style="margin-top: 3px"
         />
     </div>
 </template>

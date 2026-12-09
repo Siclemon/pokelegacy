@@ -22,7 +22,7 @@ const cssWidth = props.width + 'px'
 
 <style scoped>
 .progress {
-    background-color: v-bind('backgroundColor ?? ' #333 '');
+    background-color: v-bind('backgroundColor ?? "#333"');
     height: v-bind(cssHeight);
     width: v-bind(cssWidth);
     position: relative;

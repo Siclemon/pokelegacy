@@ -18,3 +18,12 @@ export function remove<T>(array: T[], element: T) {
 export function randomInt(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1) + min)
 }
+
+export function clamp(min: number, value: number, max: number): number {
+    return Math.min(max, Math.max(value, min))
+}
+
+export function incrementTowards(currentValue: number, targetValue: number, step: number): number {
+    if (targetValue < currentValue) return Math.max(currentValue - step, targetValue)
+    return Math.min(currentValue + step, targetValue)
+}

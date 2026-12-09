@@ -1,6 +1,14 @@
 import { SPECIES } from '@/data/species'
 import type { SkillName, Species, SpeciesId } from '@/types'
-import { Precise } from './Precise'
+import { clamp, incrementTowards } from '@/utils'
+
+const DEFAULT_HAPPINESS = 0.25
+const HAPPINESS_RATE = 0.002
+const PASSIVE_GATHERING_RATE = 0.4
+const COMBAT_CAPACITY_MULTIPLIER = 0.1
+const HUNGER_RATE = 0.02
+const EATING_RATE = 0.02
+const DEFAULT_SKILLS_WEIGHTS: [number, number] = [0.3, 0.3]
 
 export class Pokemon {
     speciesId: SpeciesId
@@ -17,8 +25,8 @@ export class Pokemon {
         this.speciesId = id
         this.level = 1
         this.xp = 0
-        this.happiness = 0.25
-        this.skillsWeights = [0.3, 0.3]
+        this.happiness = DEFAULT_HAPPINESS
+        this.skillsWeights = [...DEFAULT_SKILLS_WEIGHTS]
         this.hunger = 0
         this.power = this.species.power
         this.health = this.maxHealth = this.species.health
@@ -29,12 +37,13 @@ export class Pokemon {
     }
 
     get unusedSkillWeight(): number {
-        return this.workEfficiency * (1 - (this.skillsWeights[0] + this.skillsWeights[1]))
+        return 1 - (this.skillsWeights[0] + this.skillsWeights[1])
     }
 
     get gatheringCapacity(): number {
         return (
-            this.workEfficiency * (this.getSkillPower('gathering') + this.unusedSkillWeight / 2.5)
+            this.workEfficiency *
+            (this.getSkillPower('gathering') + this.unusedSkillWeight * PASSIVE_GATHERING_RATE)
         )
     }
 
@@ -43,15 +52,18 @@ export class Pokemon {
     }
 
     get combatCapacity(): number {
-        return this.workEfficiency * (((this.getSkillPower('combat') + 1) / 10) * this.power)
-    }
-
-    get canWork(): boolean {
-        return this.hunger < 1
+        return (
+            this.workEfficiency *
+            ((this.getSkillPower('combat') + 1) * COMBAT_CAPACITY_MULTIPLIER * this.power)
+        )
     }
 
     get workEfficiency(): number {
-        return this.canWork ? 1 + (this.happiness - 0.25) : 0
+        return 1 + (this.happiness - DEFAULT_HAPPINESS)
+    }
+
+    get happinessModifier(): number {
+        return -this.hunger
     }
 
     getSkillWeight(skill: SkillName): number {
@@ -63,18 +75,12 @@ export class Pokemon {
     }
 
     tick() {
-        console.log(this.hunger)
-        console.log(`mon calcul renvois: ${Precise.additionCapped({ min: 0, max: 1 }, this.hunger, 0.02)}`)
-
-        // console.log(this.hunger + Precise.additionCapped({ min: 0, max: 1 }, this.hunger, 0.02))
-        this.hunger = Precise.additionCapped({ min: 0, max: 1 }, this.hunger, 0.02)
-        this.hunger = Number(this.hunger.toFixed(2))
-        console.log(+this.hunger.toFixed(2))
-        console.log(`ce salopard (${this.species.name}) à sotcké: ${this.hunger}`)
+        this.hunger = Math.min(this.hunger + HUNGER_RATE, 1)
+        this.updateHappiness()
     }
 
     get eat(): number {
-        return Math.max(this.hunger / 3, 0.02)
+        return Math.max(this.hunger / 4, EATING_RATE)
     }
 
     feed(quantity: number): number {
@@ -83,9 +89,17 @@ export class Pokemon {
         return eaten
     }
 
+    updateHappiness() {
+        this.happiness = incrementTowards(
+            this.happiness,
+            clamp(0, DEFAULT_HAPPINESS + this.happinessModifier, 1),
+            HAPPINESS_RATE,
+        )
+    }
+
     updateSkillWeight(skillIndex: 0 | 1, newWeight: number) {
         this.skillsWeights[skillIndex] = newWeight
-        const otherSkillIndex = skillIndex == 0 ? 1 : 0
+        const otherSkillIndex = skillIndex === 0 ? 1 : 0
 
         if (newWeight + this.skillsWeights[otherSkillIndex]! > 1)
             this.skillsWeights[otherSkillIndex] = 1 - newWeight
