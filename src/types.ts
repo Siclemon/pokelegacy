@@ -71,6 +71,8 @@ export interface Species {
     ability: AbilityName
     preferences: Record<TileStatName, Preference>
     mobility: Mobility
+    power: number
+    health: number
     evolution?: number
     wildStats?: WildStats
 }
@@ -78,7 +80,5 @@ export interface Species {
 export type SpeciesId = keyof typeof SPECIES
 
 export interface WildStats {
-    power: number
-    health: number
     biomes: BiomeName[]
 }

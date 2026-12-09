@@ -10,6 +10,7 @@ import type {
 import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
 import { WildPokemon } from './WildPokemon'
+import { randomElement } from '@/utils'
 
 export class Tile {
     x: number
@@ -126,7 +127,16 @@ export class Tile {
     }
 
     fightWild() {
-        this.wildPokemon!.health -= this.pokemon.reduce((acc, poke) => acc + poke.combatCapacity, 0)
+        if (!this.wildPokemon) return
+        this.wildPokemon.health -= this.pokemon.reduce((acc, poke) => acc + poke.combatCapacity, 0)
+        if (this.wildPokemon.health > 0) this.damagePokemons()
+    }
+
+    damagePokemons() {
+        if (this.pokemon.length === 0 || !this.wildPokemon) return
+        const target = randomElement(this.pokemon)
+        // target.health -= this.wildPokemon.power
+        target.hunger += this.wildPokemon.power / 20
     }
 
     limitResourceQuantity(resourceName: ResourceName) {

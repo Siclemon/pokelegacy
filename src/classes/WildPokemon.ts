@@ -11,8 +11,8 @@ export class WildPokemon {
 
     constructor(speciesId: SpeciesId) {
         this.speciesId = speciesId
-        this.power = this.species.wildStats!.power
-        this.health = this.maxHealth = this.species.wildStats!.health
+        this.power = this.species.power
+        this.health = this.maxHealth = this.species.health
         this.spawnThreshold = randomInt(20, 80)
     }
 

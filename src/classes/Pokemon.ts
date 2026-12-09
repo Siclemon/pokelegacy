@@ -8,6 +8,9 @@ export class Pokemon {
     happiness: number
     skillsWeights: [number, number]
     hunger: number
+    power: number
+    health: number
+    maxHealth: number
 
     constructor(id: SpeciesId) {
         this.speciesId = id
@@ -16,6 +19,8 @@ export class Pokemon {
         this.happiness = 25
         this.skillsWeights = [0.7, 0.0]
         this.hunger = 0
+        this.power = this.species.power
+        this.health = this.maxHealth = this.species.health
     }
 
     get species(): Species {
@@ -35,7 +40,7 @@ export class Pokemon {
     }
 
     get combatCapacity(): number {
-        return (this.getSkillPower('combat') + 1) / 10
+        return ((this.getSkillPower('combat') + 1) / 10) * this.power
     }
 
     getSkillWeight(skill: SkillName): number {

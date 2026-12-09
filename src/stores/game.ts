@@ -184,5 +184,6 @@ export const useGameStore = defineStore('game', () => {
         minCoordinates,
         generateAdjacentTiles,
         wildPokemonPool,
+        availablePokemonPool,
     }
 })
