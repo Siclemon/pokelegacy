@@ -17,6 +17,7 @@ const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.speciesId)() * 360})`
 <template>
     <button
         class="pokemon"
+        :class="{ hungry: pokemon.hunger >= 1 }"
         draggable="true"
         @dragstart="handleDragstart"
         @dragend="game.draggedSpeciesId = null"
@@ -43,5 +44,9 @@ const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.speciesId)() * 360})`
     border: none;
     text-align: left;
     position: relative;
+}
+
+.hungry {
+    rotate: 180deg;
 }
 </style>

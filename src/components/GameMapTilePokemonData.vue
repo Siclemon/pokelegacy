@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Pokemon } from '@/classes/Pokemon'
 import GameMapTilePokemonDataSkill from './GameMapTilePokemonDataSkill.vue'
+import ProgressBar from './ProgressBar.vue'
 
 defineProps<{ pokemon: Pokemon }>()
 </script>
@@ -24,6 +25,19 @@ defineProps<{ pokemon: Pokemon }>()
                 :skill-index="1"
             />
         </div>
+        Happiness: {{ pokemon.happiness * 100 }}/100
+        <ProgressBar
+            :value="pokemon.happiness"
+            :height="5"
+            :width="120"
+            fill-color="yellow"
+        />
+        <ProgressBar
+            :value="pokemon.happiness"
+            :height="50"
+            :width="12"
+            fill-color="yellow"
+        />
     </div>
 </template>
 

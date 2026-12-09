@@ -1,5 +1,6 @@
 import { SPECIES } from '@/data/species'
 import type { SkillName, Species, SpeciesId } from '@/types'
+import { Precise } from './Precise'
 
 export class Pokemon {
     speciesId: SpeciesId
@@ -16,8 +17,8 @@ export class Pokemon {
         this.speciesId = id
         this.level = 1
         this.xp = 0
-        this.happiness = 25
-        this.skillsWeights = [0.7, 0.0]
+        this.happiness = 0.25
+        this.skillsWeights = [0.3, 0.3]
         this.hunger = 0
         this.power = this.species.power
         this.health = this.maxHealth = this.species.health
@@ -28,19 +29,29 @@ export class Pokemon {
     }
 
     get unusedSkillWeight(): number {
-        return 1 - (this.skillsWeights[0] + this.skillsWeights[1])
+        return this.workEfficiency * (1 - (this.skillsWeights[0] + this.skillsWeights[1]))
     }
 
     get gatheringCapacity(): number {
-        return this.getSkillPower('gathering') + this.unusedSkillWeight / 2.5
+        return (
+            this.workEfficiency * (this.getSkillPower('gathering') + this.unusedSkillWeight / 2.5)
+        )
     }
 
     get exploringCapacity(): number {
-        return this.getSkillPower('exploration') + 1
+        return this.workEfficiency * (this.getSkillPower('exploration') + 1)
     }
 
     get combatCapacity(): number {
-        return ((this.getSkillPower('combat') + 1) / 10) * this.power
+        return this.workEfficiency * (((this.getSkillPower('combat') + 1) / 10) * this.power)
+    }
+
+    get canWork(): boolean {
+        return this.hunger < 1
+    }
+
+    get workEfficiency(): number {
+        return this.canWork ? 1 + (this.happiness - 0.25) : 0
     }
 
     getSkillWeight(skill: SkillName): number {
@@ -52,7 +63,14 @@ export class Pokemon {
     }
 
     tick() {
-        this.hunger = Math.min(this.hunger + 0.02, 1)
+        console.log(this.hunger)
+        console.log(`mon calcul renvois: ${Precise.additionCapped({ min: 0, max: 1 }, this.hunger, 0.02)}`)
+
+        // console.log(this.hunger + Precise.additionCapped({ min: 0, max: 1 }, this.hunger, 0.02))
+        this.hunger = Precise.additionCapped({ min: 0, max: 1 }, this.hunger, 0.02)
+        this.hunger = Number(this.hunger.toFixed(2))
+        console.log(+this.hunger.toFixed(2))
+        console.log(`ce salopard (${this.species.name}) à sotcké: ${this.hunger}`)
     }
 
     get eat(): number {

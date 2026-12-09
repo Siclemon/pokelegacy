@@ -111,10 +111,7 @@ export class Tile {
     }
 
     get gathering(): number {
-        let quantity = 0
-        for (const pokemon of this.pokemon) {
-            quantity += pokemon.gatheringCapacity / 8
-        }
+        let quantity = this.pokemon.reduce((acc, poke) => acc + poke.gatheringCapacity / 8, 0)
         return Math.min(quantity, this.gatherable)
     }
 
