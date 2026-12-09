@@ -82,3 +82,8 @@ export type SpeciesId = keyof typeof SPECIES
 export interface WildStats {
     biomes: BiomeName[]
 }
+
+export interface Bounds {
+    min?: number,
+    max?: number,
+}
