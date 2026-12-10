@@ -4,10 +4,10 @@ import { seededRandom } from '@/utils'
 import { computed } from 'vue'
 
 const props = defineProps<{ pokemon: WildPokemon }>()
-const color = `oklch(0.8 0.15 ${seededRandom(props.pokemon.speciesId)() * 360})`
 const health = computed(
     () => `oklch(0.56 0.18 ${(125 * props.pokemon.health) / props.pokemon.maxHealth + 18})`,
 )
+const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.speciesId}.png')`)
 </script>
 
 <template>
@@ -21,11 +21,14 @@ const health = computed(
 .wild-pokemon {
     height: 45px;
     width: 45px;
-    background-color: v-bind(color);
+    background: none;
     border-radius: 10%;
     border: none;
     text-align: left;
     position: relative;
+    background-image: v-bind('sprite');
+    background-position: center;
+    background-size: 150%;
 }
 
 .wild__health {
