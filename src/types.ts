@@ -83,7 +83,7 @@ export interface WildStats {
     biomes: BiomeName[]
 }
 
-export interface Bounds {
-    min?: number
-    max?: number
+export interface Threshold {
+    threshold: number
+    color: string
 }

@@ -23,6 +23,10 @@ export function clamp(min: number, value: number, max: number): number {
     return Math.min(max, Math.max(value, min))
 }
 
+export function progress(min: number, value: number, max: number, isCapped: boolean = true) {
+    return isCapped ? clamp(0, (value - min) / (max - min), 1) : (value - min) / (max - min)
+}
+
 export function incrementTowards(currentValue: number, targetValue: number, step: number): number {
     if (targetValue < currentValue) return Math.max(currentValue - step, targetValue)
     return Math.min(currentValue + step, targetValue)
