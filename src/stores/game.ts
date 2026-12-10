@@ -70,13 +70,11 @@ export const useGameStore = defineStore('game', () => {
     let gameLoopId = 0
 
     watch(running, () => {
-        if (running.value) {
-            gameLoopId = window.setInterval(() => {
-                tick()
-            }, 1000)
-        } else {
-            clearInterval(gameLoopId)
-        }
+        running.value
+            ? (gameLoopId = window.setInterval(() => {
+                  tick()
+              }, 1000))
+            : clearInterval(gameLoopId)
     })
 
     function tick() {

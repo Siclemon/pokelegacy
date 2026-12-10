@@ -75,7 +75,7 @@ export class Tile {
     tick() {
         if (this.state.status === 'explored') {
             this.ageResources()
-            this.produce()
+            this.grow()
             this.gather()
         } else {
             if (this.wildPokemon && this.state.explored >= this.wildPokemon.spawnThreshold)
@@ -92,7 +92,7 @@ export class Tile {
             }
     }
 
-    produce() {
+    grow() {
         this.gatherable = Math.min(this.gatherable + this.production, MAX_STORAGE)
     }
 
@@ -122,7 +122,10 @@ export class Tile {
     }
 
     get gathering(): number {
-        const quantity = this.pokemon.reduce((acc, poke) => acc + poke.gatheringCapacity * GATHERING_RATE, 0)
+        const quantity = this.pokemon.reduce(
+            (acc, poke) => acc + poke.gatheringCapacity * GATHERING_RATE,
+            0,
+        )
         return Math.min(quantity, this.gatherable)
     }
 
