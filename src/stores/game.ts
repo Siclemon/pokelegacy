@@ -3,7 +3,7 @@ import { Tile } from '@/classes/Tile'
 import { WildPokemon } from '@/classes/WildPokemon'
 import { BIOMES } from '@/data/biomes'
 import type { BiomeName, SpeciesId } from '@/types'
-import { randomElement, remove } from '@/utils'
+import { getAdjacentCoordinates, randomElement, remove, toTileKey } from '@/utils'
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 
@@ -11,6 +11,16 @@ export const useGameStore = defineStore('game', () => {
     const map = ref<Map<string, Tile>>(new Map())
     const minCoordinates = ref<{ x: number; y: number }>({ x: 1, y: 1 })
 
+    const draggedSpeciesId = ref<SpeciesId | null>(null)
+    const availablePokemonPool = ref<SpeciesId[]>([])
+    const wildPokemonPool = ref<SpeciesId[]>([610])
+
+    const running = ref<boolean>()
+    let gameLoopId = 0
+
+    const debug = ref<Pokemon | Tile | WildPokemon | null>(null)
+
+    // ======================== TILES ========================
     function createTile(
         x: number,
         y: number,
@@ -33,16 +43,37 @@ export const useGameStore = defineStore('game', () => {
         createTile(x, y, biome, true, pokemon)
     }
 
-    function toTileKey(x: number, y: number): string {
-        return `${x},${y}`
-    }
-
     function getTile(x: number, y: number): Tile | undefined {
         return map.value.get(toTileKey(x, y))
     }
+    function getAdjacentTiles(tile: Tile): Tile[] {
+        const adjacentTiles: Tile[] = []
+        const adjacentCoordinates = getAdjacentCoordinates(tile.x, tile.y)
+        for (const adj of adjacentCoordinates) {
+            const adjacentTile: Tile | undefined = getTile(adj.x, adj.y)
+            if (!adjacentTile) continue
+            adjacentTiles.push(adjacentTile)
+        }
+        return adjacentTiles
+    }
 
-    const draggedSpeciesId = ref<SpeciesId | null>(null)
+    function generateBorderTiles() {
+        for (const tile of map.value.values())
+            if (tile.state.status === 'explored') generateAdjacentTiles(tile)
+    }
 
+    function generateAdjacentTiles(tile: Tile) {
+        const adjacentCoordinates = getAdjacentCoordinates(tile.x, tile.y)
+        for (const adj of adjacentCoordinates) {
+            const adjacentTile: Tile | undefined = getTile(adj.x, adj.y)
+            if (adjacentTile) continue
+            createWildTile(adj.x, adj.y, 'prairie')
+            if (adj.x < minCoordinates.value.x) minCoordinates.value.x = adj.x
+            if (adj.y < minCoordinates.value.y) minCoordinates.value.y = adj.y
+        }
+    }
+
+    // ======================= POKEMON =======================
     function movePokemon(speciesId: SpeciesId, x: number, y: number) {
         const newTile = getTile(x, y)
         if (!newTile || !newTile.canAcceptPokemon(speciesId)) return
@@ -59,6 +90,10 @@ export const useGameStore = defineStore('game', () => {
         return undefined
     }
 
+    function getPokemon(speciesId: SpeciesId): Pokemon | undefined {
+        return findPokemon(speciesId)?.pokemon.find((poke) => poke.speciesId === speciesId)
+    }
+
     function addPokemon(speciesId: SpeciesId, x: number, y: number) {
         const destination = getTile(x, y)
         if (!destination || !destination.canAcceptPokemon(speciesId) || findPokemon(speciesId))
@@ -66,15 +101,19 @@ export const useGameStore = defineStore('game', () => {
         destination.pokemon.push(new Pokemon(speciesId))
     }
 
-    const running = ref<boolean>()
-    let gameLoopId = 0
+    function updatePokemonSkillWeight(speciesId: SpeciesId, skillIndex: 0 | 1, newWeight: number) {
+        const pokemon = getPokemon(speciesId)
+        if (!pokemon) return
+        pokemon.updateSkillWeight(skillIndex, newWeight)
+    }
 
+    // ======================== LOOP ========================
     watch(running, () => {
-        running.value
-            ? (gameLoopId = window.setInterval(() => {
-                  tick()
-              }, 1000))
-            : clearInterval(gameLoopId)
+        if (running.value)
+            gameLoopId = window.setInterval(() => {
+                tick()
+            }, 1000)
+        else clearInterval(gameLoopId)
     })
 
     function tick() {
@@ -86,11 +125,10 @@ export const useGameStore = defineStore('game', () => {
         for (const tile of map.value.values()) {
             const tileState = tile.state.status
             tile.tick()
-            if (tileState != tile.state.status) generateAdjacentTiles(tile)
+            if (tileState !== tile.state.status) generateAdjacentTiles(tile)
             if (tile.wildPokemon?.isDefeated) {
                 const speciesId = tile.wildPokemon.speciesId
                 tile.wildPokemon = undefined
-                remove(wildPokemonPool.value, speciesId)
                 availablePokemonPool.value.push(speciesId)
             }
         }
@@ -117,71 +155,21 @@ export const useGameStore = defineStore('game', () => {
         }
     }
 
-    function getAdjacentTiles(tile: Tile): Tile[] {
-        const adjacentTiles: Tile[] = []
-        const { x, y } = tile
-        const adjacentCoordinates = [
-            { x: x - 1, y: y + 0 },
-            { x: x + 1, y: y + 0 },
-            { x: x + 0, y: y - 1 },
-            { x: x + 0, y: y + 1 },
-        ]
-        for (const adj of adjacentCoordinates) {
-            const adjacentTile: Tile | undefined = getTile(adj.x, adj.y)
-            if (!adjacentTile) continue
-            adjacentTiles.push(adjacentTile)
-        }
-        return adjacentTiles
-    }
-
-    function generateBorderTiles() {
-        for (const tile of map.value.values())
-            if (tile.state.status === 'explored') generateAdjacentTiles(tile)
-    }
-
-    function generateAdjacentTiles(tile: Tile) {
-        const { x, y } = tile
-        const adjacentCoordinates = [
-            { x: x - 1, y: y + 0 },
-            { x: x + 1, y: y + 0 },
-            { x: x + 0, y: y - 1 },
-            { x: x + 0, y: y + 1 },
-        ]
-        for (const adj of adjacentCoordinates) {
-            const adjacentTile: Tile | undefined = getTile(adj.x, adj.y)
-            if (adjacentTile) continue
-            createWildTile(adj.x, adj.y, 'prairie')
-            if (adj.x < minCoordinates.value.x) minCoordinates.value.x = adj.x
-            if (adj.y < minCoordinates.value.y) minCoordinates.value.y = adj.y
-        }
-    }
-
-    function updatePokemonSkillWeight(speciesId: SpeciesId, skillIndex: 0 | 1, newWeight: number) {
-        const pokemon = findPokemon(speciesId)?.pokemon.find((poke) => poke.speciesId === speciesId)
-        if (!pokemon) return
-        pokemon.updateSkillWeight(skillIndex, newWeight)
-    }
-
-    const availablePokemonPool = ref<SpeciesId[]>([])
-    const wildPokemonPool = ref<SpeciesId[]>([610])
-
-    const debug = ref<Pokemon | Tile | WildPokemon | null>(null)
-
     return {
         map,
-        createTile,
-        movePokemon,
         draggedSpeciesId,
-        getTile,
-        addPokemon,
         running,
-        tick,
-        debug,
-        updatePokemonSkillWeight,
-        generateBorderTiles,
         minCoordinates,
-        generateAdjacentTiles,
         wildPokemonPool,
         availablePokemonPool,
+        debug,
+        getTile,
+        createTile,
+        generateBorderTiles,
+        generateAdjacentTiles,
+        addPokemon,
+        movePokemon,
+        updatePokemonSkillWeight,
+        tick,
     }
 })

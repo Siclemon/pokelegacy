@@ -75,8 +75,8 @@ export class Pokemon {
     }
 
     tick() {
-        this.hunger = Math.min(this.hunger + HUNGER_RATE, 1)
         this.updateHappiness()
+        this.hunger = Math.min(this.hunger + HUNGER_RATE, 1)
     }
 
     get eat(): number {
