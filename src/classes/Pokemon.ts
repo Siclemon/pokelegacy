@@ -80,7 +80,7 @@ export class Pokemon {
     }
 
     get eat(): number {
-        return Math.max(this.hunger / 4, EATING_RATE)
+        return clamp(EATING_RATE, this.hunger, EATING_RATE * 5)
     }
 
     feed(quantity: number): number {
@@ -101,7 +101,7 @@ export class Pokemon {
         this.skillsWeights[skillIndex] = newWeight
         const otherSkillIndex = skillIndex === 0 ? 1 : 0
 
-        if (newWeight + this.skillsWeights[otherSkillIndex]! > 1)
+        if (newWeight + this.skillsWeights[otherSkillIndex] > 1)
             this.skillsWeights[otherSkillIndex] = 1 - newWeight
     }
 }

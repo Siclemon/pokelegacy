@@ -12,7 +12,19 @@ import { SPECIES } from '@/data/species'
 import { WildPokemon } from './WildPokemon'
 import { randomElement } from '@/utils'
 
+const GROWTH_CONDITIONS = {
+    MIN_BRIGHTNESS: 4,
+    MIN_HUMIDITY: 3,
+    MIN_HEAT: 2,
+    MAX_HEAT: 8,
+}
+const GROWTH_FROM_VEGETATION = 0.0083
+const GROWTH_FROM_FARMING = 0.0833
+const GATHERING_RATE = 0.125
+const MAX_STORAGE = 10
+
 export class Tile {
+    static exporationRateCounter = 1
     x: number
     y: number
     biome: Biome
@@ -22,7 +34,6 @@ export class Tile {
     weather: WeatherName
     state: TileState
     gatherable: number
-    static exporationRateCounter = 1
     explorationRate: number
     wildPokemon?: WildPokemon
 
@@ -82,15 +93,15 @@ export class Tile {
     }
 
     produce() {
-        this.gatherable = Math.min(this.gatherable + this.production, 10)
+        this.gatherable = Math.min(this.gatherable + this.production, MAX_STORAGE)
     }
 
     get production(): number {
         if (
-            this.stats.brightness < 4 ||
-            this.stats.humidity < 3 ||
-            this.stats.heat < 2 ||
-            this.stats.heat > 8
+            this.stats.brightness < GROWTH_CONDITIONS.MIN_BRIGHTNESS ||
+            this.stats.humidity < GROWTH_CONDITIONS.MIN_HUMIDITY ||
+            this.stats.heat < GROWTH_CONDITIONS.MIN_HEAT ||
+            this.stats.heat > GROWTH_CONDITIONS.MAX_HEAT
         )
             return 0
 
@@ -99,7 +110,7 @@ export class Tile {
             farmingWork += pokemon.getSkillPower('farming')
         }
 
-        return this.stats.vegetation / 120 + farmingWork / 12
+        return this.stats.vegetation * GROWTH_FROM_VEGETATION + farmingWork * GROWTH_FROM_FARMING
     }
 
     gather() {
@@ -111,7 +122,7 @@ export class Tile {
     }
 
     get gathering(): number {
-        const quantity = this.pokemon.reduce((acc, poke) => acc + poke.gatheringCapacity / 8, 0)
+        const quantity = this.pokemon.reduce((acc, poke) => acc + poke.gatheringCapacity * GATHERING_RATE, 0)
         return Math.min(quantity, this.gatherable)
     }
 
@@ -138,7 +149,7 @@ export class Tile {
 
     limitResourceQuantity(resourceName: ResourceName) {
         const resource = this.resources[resourceName]
-        const overflow = resource.reduce((res, v) => res + v.quantity, 0) - 10
+        const overflow = resource.reduce((res, v) => res + v.quantity, 0) - MAX_STORAGE
         if (overflow <= 0) return
         this.useResource(resourceName, overflow)
     }
