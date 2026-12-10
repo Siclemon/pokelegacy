@@ -13,8 +13,8 @@ const props = defineProps<{
     isColorFluid?: boolean
 }>()
 
-const cssHeight = props.height + 'px'
-const cssWidth = props.width + 'px'
+const cssHeight = computed(() => `${props.height}px`)
+const cssWidth = computed(() => `${props.width}px`)
 
 function validateThresholds(thresholds: Threshold[]) {
     if (!thresholds.length) throw new Error('Empty thresholds array')
@@ -23,9 +23,9 @@ function validateThresholds(thresholds: Threshold[]) {
         throw new Error("Last threshold should be '1'")
 }
 
-function getCurrentThresholds(arg: Threshold[]): [Threshold, Threshold] {
-    let previous = arg[0]
-    const next = arg.find((th, i) => {
+function getCurrentThresholds(thresholds: Threshold[]): [Threshold, Threshold] {
+    let previous = thresholds[0]
+    const next = thresholds.find((th) => {
         if (th.threshold >= props.value && th.threshold) {
             return true
         } else previous = th

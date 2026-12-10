@@ -2,6 +2,7 @@
 import type { WildPokemon } from '@/classes/WildPokemon'
 import { seededRandom } from '@/utils'
 import { computed } from 'vue'
+import ProgressBar from './ProgressBar.vue'
 
 const props = defineProps<{ pokemon: WildPokemon }>()
 const health = computed(
@@ -11,9 +12,17 @@ const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.s
 </script>
 
 <template>
-    <div class="wild__health">
-        <div class="wild__health--bar"></div>
-    </div>
+    <ProgressBar
+        :value="pokemon.health / pokemon.maxHealth"
+        :width="45"
+        :height="5"
+        :fill-color="[
+            { threshold: 1, color: 'green' },
+            { threshold: 0.5, color: 'yellow' },
+            { threshold: 0, color: 'darkred' },
+        ]"
+        :is-color-fluid="true"
+    />
     <div class="wild-pokemon"></div>
 </template>
 
@@ -29,21 +38,5 @@ const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.s
     background-image: v-bind('sprite');
     background-position: center;
     background-size: 150%;
-}
-
-.wild__health {
-    width: 45px;
-    height: 5px;
-    background-color: #333;
-    position: relative;
-
-    .wild__health--bar {
-        background-color: v-bind(health);
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        height: 100%;
-        width: calc(100% * v-bind('pokemon.health / pokemon.maxHealth'));
-    }
 }
 </style>

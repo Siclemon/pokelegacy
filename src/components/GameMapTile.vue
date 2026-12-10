@@ -3,9 +3,8 @@ import { Tile } from '@/classes/Tile'
 import GameMapTilePokemon from './GameMapTilePokemon.vue'
 import { computed, ref } from 'vue'
 import { useGameStore } from '@/stores/game.ts'
-import GameMapTileStack from './GameMapTileStack.vue'
-import GameMapTileExploringProgress from './GameMapTileExploringProgress.vue'
 import GameMapTileWildPokemon from './GameMapTileWildPokemon.vue'
+import ProgressBar from './ProgressBar.vue'
 
 const props = defineProps<{ tile: Tile }>()
 const game = useGameStore()
@@ -66,22 +65,29 @@ const showWildPokemon = computed(
             class="tile__resources"
             v-if="tile.state.status === 'explored'"
         >
-            <GameMapTileStack
-                :value="tile.gatherable"
-                type="gatherable"
+            <ProgressBar
+                :value="tile.gatherable / 10"
+                :height="60"
+                :width="10"
+                fill-color="#81bd27"
             />
-            <GameMapTileStack
-                :value="tile.resources.food.reduce((acc, v) => acc + v.quantity, 0)"
-                type="food"
+            <ProgressBar
+                :value="tile.resources.food.reduce((acc, v) => acc + v.quantity, 0) / 10"
+                :height="60"
+                :width="10"
+                fill-color="#d55524"
             />
         </div>
         <template v-if="tile.state.status === 'wild'">
-            <GameMapTileExploringProgress
+            <ProgressBar
                 v-if="tile.state.explored > 0"
-                :value="tile.state.explored"
+                :value="tile.state.explored / 100"
+                :height="5"
+                :width="120"
+                fill-color="#88ff00"
             />
             <GameMapTileWildPokemon
-                v-if="showWildPokemon"
+                v-if="showWildPokemon || tile.wildPokemon"
                 :pokemon="tile.wildPokemon!"
                 @mouseenter="game.debug = tile.wildPokemon!"
             />

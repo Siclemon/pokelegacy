@@ -26,10 +26,7 @@ const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.s
         @dragend="game.draggedSpeciesId = null"
         @mouseenter="game.debug = pokemon"
         :popovertarget="tooltipId"
-    >
-        <!-- {{ pokemon.species.name }}
-        {{ +pokemon.hunger.toFixed(2) }} -->
-    </button>
+    ></button>
     <GameMapTilePokemonData
         :pokemon
         :id="tooltipId"
@@ -51,6 +48,10 @@ const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.s
     background-image: v-bind('sprite');
     background-position: center;
     background-size: 150%;
+
+    &:hover {
+        background-color: #2222;
+    }
 }
 
 .hungry {
