@@ -24,12 +24,11 @@ function validateThresholds(thresholds: Threshold[]) {
 }
 
 function getCurrentThresholds(arg: Threshold[]): [Threshold, Threshold] {
-    let previous
+    let previous = arg[0]
     const next = arg.find((th, i) => {
         if (th.threshold >= props.value && th.threshold) {
-            previous = arg[i - 1]
             return true
-        }
+        } else previous = th
     })
     return [previous!, next!]
 }
