@@ -96,7 +96,7 @@ export class Pokemon {
     }
 
     getHappinessModifier(tileStats: Record<TileStatName, number>): number {
-        let happinessModifier = - this.hunger
+        let happinessModifier = -this.hunger
         for (const [stat, value] of Object.entries(tileStats) as [TileStatName, number][]) {
             happinessModifier += this.computePreferenceMatching(stat, value)
         }
@@ -105,8 +105,8 @@ export class Pokemon {
 
     computePreferenceMatching(statName: TileStatName, value: number): number {
         const prefs = this.species.preferences[statName]
-        if (value > prefs.max) return - (value - prefs.max) * HAPPINESS_LOSS_FROM_TILE
-        if (value < prefs.min) return - (prefs.min - value) * HAPPINESS_LOSS_FROM_TILE
+        if (value > prefs.max) return -(value - prefs.max) * HAPPINESS_LOSS_FROM_TILE
+        if (value < prefs.min) return -(prefs.min - value) * HAPPINESS_LOSS_FROM_TILE
         return HAPPINESS_GAIN_FROM_TILE
     }
 

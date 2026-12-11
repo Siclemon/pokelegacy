@@ -6,6 +6,7 @@ import type {
     TileStatName,
     TileState,
     SpeciesId,
+    Preference,
 } from '@/types'
 import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
@@ -71,6 +72,12 @@ export class Tile {
         const pokemonIndex = this.pokemon.findIndex((poke) => poke.speciesId === speciesId)
         if (pokemonIndex === -1) return undefined
         return this.pokemon.splice(pokemonIndex, 1)[0]
+    }
+
+    matchesPreferences(preferences: Record<TileStatName, Preference>): boolean {
+        for (const [statName, pref] of Object.entries(preferences) as [TileStatName, Preference][])
+            if (this.stats[statName] < pref.min || this.stats[statName] > pref.max) return false
+        return true
     }
 
     tick() {
@@ -171,5 +178,9 @@ export class Tile {
         }
         this.resources[resourceName] = resource.filter((res) => res.quantity > 0)
         return totalUsed
+    }
+
+    get food(): number {
+        return this.resources.food.reduce((acc, v) => acc + v.quantity, 0)
     }
 }

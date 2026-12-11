@@ -13,7 +13,6 @@ game.generateBorderTiles()
 
 game.addPokemon(420, 2, 2)
 game.addPokemon(190, 1, 1)
-game.addPokemon(532, 1, 1)
 game.addPokemon(335, 1, 1)
 </script>
 

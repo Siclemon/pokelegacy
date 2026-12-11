@@ -2,6 +2,7 @@ import { Pokemon } from '@/classes/Pokemon'
 import { Tile } from '@/classes/Tile'
 import { WildPokemon } from '@/classes/WildPokemon'
 import { BIOMES } from '@/data/biomes'
+import { SPECIES } from '@/data/species'
 import type { BiomeName, SpeciesId } from '@/types'
 import { getAdjacentCoordinates, randomElement, remove, toTileKey } from '@/utils'
 import { defineStore } from 'pinia'
@@ -12,7 +13,7 @@ export const useGameStore = defineStore('game', () => {
     const minCoordinates = ref<{ x: number; y: number }>({ x: 1, y: 1 })
 
     const draggedSpeciesId = ref<SpeciesId | null>(null)
-    const availablePokemonPool = ref<SpeciesId[]>([])
+    const availablePokemonPool = ref<SpeciesId[]>([532])
     const wildPokemonPool = ref<SpeciesId[]>([610])
 
     const running = ref<boolean>()
@@ -68,7 +69,7 @@ export const useGameStore = defineStore('game', () => {
         for (const adj of adjacentCoordinates) {
             const adjacentTile: Tile | undefined = getTile(adj.x, adj.y)
             if (adjacentTile) continue
-            createWildTile(adj.x, adj.y, 'prairie')
+            createWildTile(adj.x, adj.y, Math.random() < 0.3 ? 'forest' : 'prairie')
             if (adj.x < minCoordinates.value.x) minCoordinates.value.x = adj.x
             if (adj.y < minCoordinates.value.y) minCoordinates.value.y = adj.y
         }
@@ -102,6 +103,11 @@ export const useGameStore = defineStore('game', () => {
         destination.pokemon.push(new Pokemon(speciesId))
     }
 
+    function addPokemonToTile(speciesId: SpeciesId, tile: Tile) {
+        if (!tile.canAcceptPokemon(speciesId) || findPokemon(speciesId)) return
+        tile.pokemon.push(new Pokemon(speciesId))
+    }
+
     function updatePokemonSkillWeight(speciesId: SpeciesId, skillIndex: 0 | 1, newWeight: number) {
         const pokemon = getPokemon(speciesId)
         if (!pokemon) return
@@ -121,7 +127,7 @@ export const useGameStore = defineStore('game', () => {
     function tick() {
         tickTiles()
         feedAllPokemon()
-        if (gameLoopCounter % 30 === 0) spawnPokemon()
+        if (gameLoopCounter % 30 === 0) trySpawningPokemon()
     }
 
     function tickTiles() {
@@ -158,8 +164,21 @@ export const useGameStore = defineStore('game', () => {
         }
     }
 
-    function spawnPokemon() {
+    function trySpawningPokemon() {
+        if (Math.random() > 0.25) return
+        const speciesId = randomElement(availablePokemonPool.value)
+        if (!speciesId) return
+        const targetTile = findSpawnableTile(speciesId)
+        if (!targetTile) return
+        addPokemonToTile(speciesId, targetTile)
+        remove(availablePokemonPool.value, speciesId)
+    }
 
+    function findSpawnableTile(speciesId: SpeciesId): Tile | undefined {
+        const tileCandidates = [...map.value.values()].filter(
+            (tile) => tile.matchesPreferences(SPECIES[speciesId].preferences) && tile.food >= 3,
+        )
+        return randomElement(tileCandidates)
     }
 
     return {
