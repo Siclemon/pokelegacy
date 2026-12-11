@@ -98,9 +98,8 @@ export const useGameStore = defineStore('game', () => {
 
     function addPokemon(speciesId: SpeciesId, x: number, y: number) {
         const destination = getTile(x, y)
-        if (!destination || !destination.canAcceptPokemon(speciesId) || findPokemon(speciesId))
-            return
-        destination.pokemon.push(new Pokemon(speciesId))
+        if (!destination) return
+        addPokemonToTile(speciesId, destination)
     }
 
     function addPokemonToTile(speciesId: SpeciesId, tile: Tile) {
@@ -127,7 +126,7 @@ export const useGameStore = defineStore('game', () => {
     function tick() {
         tickTiles()
         feedAllPokemon()
-        if (gameLoopCounter % 30 === 0) trySpawningPokemon()
+        if (gameLoopCounter % 3 === 0) trySpawningPokemon()
     }
 
     function tickTiles() {
@@ -170,15 +169,29 @@ export const useGameStore = defineStore('game', () => {
         if (!speciesId) return
         const targetTile = findSpawnableTile(speciesId)
         if (!targetTile) return
-        addPokemonToTile(speciesId, targetTile)
-        remove(availablePokemonPool.value, speciesId)
+        newPokemon.value = { speciesId: speciesId, tile: targetTile }
     }
+
+    const newPokemon = ref<{ speciesId: SpeciesId; tile: Tile } | null>(null)
 
     function findSpawnableTile(speciesId: SpeciesId): Tile | undefined {
         const tileCandidates = [...map.value.values()].filter(
             (tile) => tile.matchesPreferences(SPECIES[speciesId].preferences) && tile.food >= 3,
         )
         return randomElement(tileCandidates)
+    }
+
+    function acceptNewPokemon() {
+        if (!newPokemon.value) return
+        const { speciesId, tile } = newPokemon.value
+        addPokemonToTile(speciesId, tile)
+        remove(availablePokemonPool.value, speciesId)
+        newPokemon.value = null
+    }
+
+    function rejectNewPokemon() {
+        if (!newPokemon.value) return
+        newPokemon.value = null
     }
 
     return {
@@ -197,5 +210,8 @@ export const useGameStore = defineStore('game', () => {
         movePokemon,
         updatePokemonSkillWeight,
         tick,
+        newPokemon,
+        acceptNewPokemon,
+        rejectNewPokemon,
     }
 })

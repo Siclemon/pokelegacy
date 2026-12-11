@@ -35,6 +35,7 @@ export const SPECIES = {
         },
         power: 0.5,
         health: 5,
+        body: 11,
         evolution: 421,
     },
     190: {
@@ -71,6 +72,7 @@ export const SPECIES = {
         },
         power: 0.5,
         health: 5,
+        body: 6,
         evolution: 191,
     },
     532: {
@@ -107,6 +109,7 @@ export const SPECIES = {
         },
         power: 0.5,
         health: 5,
+        body: 12,
         evolution: 533,
     },
     335: {
@@ -143,6 +146,7 @@ export const SPECIES = {
         },
         power: 0.5,
         health: 5,
+        body: 6,
     },
     610: {
         id: 610,
@@ -178,6 +182,7 @@ export const SPECIES = {
         },
         power: 0.5,
         health: 5,
+        body: 6,
         wildStats: {
             biomes: ['prairie', 'forest'],
         },

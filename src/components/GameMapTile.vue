@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { useGameStore } from '@/stores/game.ts'
 import GameMapTileWildPokemon from './GameMapTileWildPokemon.vue'
 import ProgressBar from './ProgressBar.vue'
+import GameMapTileNewPokemon from './GameMapTileNewPokemon.vue'
 
 const props = defineProps<{ tile: Tile }>()
 const game = useGameStore()
@@ -45,6 +46,16 @@ const showWildPokemon = computed(
         props.tile.state.status === 'wild' &&
         props.tile.state.explored >= props.tile.wildPokemon.spawnThreshold,
 )
+
+const newPokemonId = computed(() => {
+    if (
+        !game.newPokemon ||
+        game.newPokemon.tile.x != props.tile.x ||
+        game.newPokemon.tile.y != props.tile.y
+    )
+        return null
+    return game.newPokemon.speciesId
+})
 </script>
 
 <template>
@@ -72,7 +83,7 @@ const showWildPokemon = computed(
                 fill-color="#81bd27"
             />
             <ProgressBar
-                :value="tile.resources.food.reduce((acc, v) => acc + v.quantity, 0) / 10"
+                :value="tile.food / 10"
                 :height="60"
                 :width="10"
                 fill-color="#d55524"
@@ -92,6 +103,10 @@ const showWildPokemon = computed(
                 @mouseenter="game.debug = tile.wildPokemon!"
             />
         </template>
+        <GameMapTileNewPokemon
+            v-if="newPokemonId"
+            :species-id="newPokemonId"
+        />
         <div class="tile__pokemon">
             <GameMapTilePokemon
                 v-for="pokemon in tile.pokemon"
