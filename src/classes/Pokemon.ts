@@ -1,9 +1,11 @@
 import { SPECIES } from '@/data/species'
-import type { SkillName, Species, SpeciesId } from '@/types'
+import type { SkillName, Species, SpeciesId, TileStatName } from '@/types'
 import { clamp, incrementTowards } from '@/utils'
 
 const DEFAULT_HAPPINESS = 0.25
 const HAPPINESS_RATE = 0.002
+const HAPPINESS_LOSS_FROM_TILE = 0.04
+const HAPPINESS_GAIN_FROM_TILE = 0.03
 const PASSIVE_GATHERING_RATE = 0.4
 const COMBAT_CAPACITY_MULTIPLIER = 0.1
 const HUNGER_RATE = 0.02
@@ -62,10 +64,6 @@ export class Pokemon {
         return 1 + (this.happiness - DEFAULT_HAPPINESS)
     }
 
-    get happinessModifier(): number {
-        return -this.hunger
-    }
-
     getSkillWeight(skill: SkillName): number {
         return this.skillsWeights[this.species.skills.indexOf(skill)] ?? 0
     }
@@ -74,8 +72,8 @@ export class Pokemon {
         return this.getSkillWeight(skill) * (1 + this.level / 10)
     }
 
-    tick() {
-        this.updateHappiness()
+    tick(tileStats: Record<TileStatName, number>) {
+        this.updateHappiness(tileStats)
         this.hunger = Math.min(this.hunger + HUNGER_RATE, 1)
     }
 
@@ -89,12 +87,27 @@ export class Pokemon {
         return eaten
     }
 
-    updateHappiness() {
+    updateHappiness(tileStats: Record<TileStatName, number>) {
         this.happiness = incrementTowards(
             this.happiness,
-            clamp(0, DEFAULT_HAPPINESS + this.happinessModifier, 1),
+            clamp(0, DEFAULT_HAPPINESS + this.getHappinessModifier(tileStats), 1),
             HAPPINESS_RATE,
         )
+    }
+
+    getHappinessModifier(tileStats: Record<TileStatName, number>): number {
+        let happinessModifier = - this.hunger
+        for (const [stat, value] of Object.entries(tileStats) as [TileStatName, number][]) {
+            happinessModifier += this.computePreferenceMatching(stat, value)
+        }
+        return happinessModifier
+    }
+
+    computePreferenceMatching(statName: TileStatName, value: number): number {
+        const prefs = this.species.preferences[statName]
+        if (value > prefs.max) return - (value - prefs.max) * HAPPINESS_LOSS_FROM_TILE
+        if (value < prefs.min) return - (prefs.min - value) * HAPPINESS_LOSS_FROM_TILE
+        return HAPPINESS_GAIN_FROM_TILE
     }
 
     updateSkillWeight(skillIndex: 0 | 1, newWeight: number) {

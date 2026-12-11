@@ -11,6 +11,7 @@ import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
 import { WildPokemon } from './WildPokemon'
 import { randomElement } from '@/utils'
+import { computed, mergeProps } from 'vue'
 
 const GROWTH_CONDITIONS = {
     MIN_BRIGHTNESS: 4,
@@ -82,7 +83,7 @@ export class Tile {
                 this.fightWild()
             else this.explore()
         }
-        this.pokemon.forEach((pokemon) => pokemon.tick())
+        this.pokemon.forEach((pokemon) => pokemon.tick(this.stats))
     }
 
     ageResources() {

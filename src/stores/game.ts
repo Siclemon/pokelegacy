@@ -17,6 +17,7 @@ export const useGameStore = defineStore('game', () => {
 
     const running = ref<boolean>()
     let gameLoopId = 0
+    let gameLoopCounter = 0
 
     const debug = ref<Pokemon | Tile | WildPokemon | null>(null)
 
@@ -111,6 +112,7 @@ export const useGameStore = defineStore('game', () => {
     watch(running, () => {
         if (running.value)
             gameLoopId = window.setInterval(() => {
+                gameLoopCounter++
                 tick()
             }, 1000)
         else clearInterval(gameLoopId)
@@ -119,6 +121,7 @@ export const useGameStore = defineStore('game', () => {
     function tick() {
         tickTiles()
         feedAllPokemon()
+        if (gameLoopCounter % 30 === 0) spawnPokemon()
     }
 
     function tickTiles() {
@@ -153,6 +156,10 @@ export const useGameStore = defineStore('game', () => {
                 if (needed <= 0) break
             }
         }
+    }
+
+    function spawnPokemon() {
+
     }
 
     return {

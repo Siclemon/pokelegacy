@@ -21,8 +21,8 @@ export const SPECIES = {
                 max: 10,
             },
             hype: {
-                min: 4,
-                max: 8,
+                min: 0,
+                max: 10,
             },
             vegetation: {
                 min: 4,
@@ -57,8 +57,8 @@ export const SPECIES = {
                 max: 10,
             },
             hype: {
-                min: 4,
-                max: 8,
+                min: 0,
+                max: 10,
             },
             vegetation: {
                 min: 4,
@@ -93,8 +93,8 @@ export const SPECIES = {
                 max: 10,
             },
             hype: {
-                min: 4,
-                max: 8,
+                min: 0,
+                max: 10,
             },
             vegetation: {
                 min: 4,
@@ -129,8 +129,8 @@ export const SPECIES = {
                 max: 10,
             },
             hype: {
-                min: 4,
-                max: 8,
+                min: 0,
+                max: 10,
             },
             vegetation: {
                 min: 4,
@@ -164,8 +164,8 @@ export const SPECIES = {
                 max: 10,
             },
             hype: {
-                min: 4,
-                max: 8,
+                min: 0,
+                max: 10,
             },
             vegetation: {
                 min: 0,
