@@ -58,9 +58,7 @@ export class Tile {
     }
 
     canAcceptPokemon(speciesId: SpeciesId): boolean {
-        if (this.pokemon.length === 3) return false
-        const species = SPECIES[speciesId]
-        return this.biome.constraints.includes(species.mobility)
+        return this.hasRoom && this.matchesConstraints(speciesId)
     }
 
     hasSpecies(speciesId: SpeciesId): boolean {
@@ -77,6 +75,14 @@ export class Tile {
         for (const [statName, pref] of Object.entries(preferences) as [TileStatName, Preference][])
             if (this.stats[statName] < pref.min || this.stats[statName] > pref.max) return false
         return true
+    }
+
+    get hasRoom(): boolean {
+        return this.pokemon.length < 3
+    }
+
+    matchesConstraints(speciesId: SpeciesId): boolean {
+        return this.biome.constraints.includes(SPECIES[speciesId].mobility)
     }
 
     tick() {

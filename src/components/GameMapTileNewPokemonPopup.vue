@@ -12,11 +12,15 @@ const species = SPECIES[props.speciesId]
     <div>
         {{ species.name }}
         <img
-            :src="`./src/assets/images/pokemon/${speciesId}.png`"
+            :src="`/src/assets/images/pokemon/${speciesId}.png`"
             alt=""
-            srcset=""
         />
-        <button @click="game.acceptNewPokemon()">ok</button>
+        <button
+            @click="game.acceptNewPokemon()"
+            :disabled="!game.newPokemon?.tile.hasRoom"
+        >
+            ok
+        </button>
         <button @click="game.rejectNewPokemon()">no</button>
     </div>
 </template>

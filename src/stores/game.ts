@@ -15,6 +15,7 @@ export const useGameStore = defineStore('game', () => {
     const draggedSpeciesId = ref<SpeciesId | null>(null)
     const availablePokemonPool = ref<SpeciesId[]>([532])
     const wildPokemonPool = ref<SpeciesId[]>([610])
+    const newPokemon = ref<{ speciesId: SpeciesId; tile: Tile } | null>(null)
 
     const running = ref<boolean>()
     let gameLoopId = 0
@@ -164,6 +165,7 @@ export const useGameStore = defineStore('game', () => {
     }
 
     function trySpawningPokemon() {
+        if (newPokemon.value) return
         if (Math.random() > 0.25) return
         const speciesId = randomElement(availablePokemonPool.value)
         if (!speciesId) return
@@ -172,11 +174,12 @@ export const useGameStore = defineStore('game', () => {
         newPokemon.value = { speciesId: speciesId, tile: targetTile }
     }
 
-    const newPokemon = ref<{ speciesId: SpeciesId; tile: Tile } | null>(null)
-
     function findSpawnableTile(speciesId: SpeciesId): Tile | undefined {
         const tileCandidates = [...map.value.values()].filter(
-            (tile) => tile.matchesPreferences(SPECIES[speciesId].preferences) && tile.food >= 3,
+            (tile) =>
+                tile.matchesPreferences(SPECIES[speciesId].preferences) &&
+                tile.matchesConstraints(speciesId) &&
+                tile.food >= 3,
         )
         return randomElement(tileCandidates)
     }
@@ -184,6 +187,7 @@ export const useGameStore = defineStore('game', () => {
     function acceptNewPokemon() {
         if (!newPokemon.value) return
         const { speciesId, tile } = newPokemon.value
+        if (!tile.hasRoom) return
         addPokemonToTile(speciesId, tile)
         remove(availablePokemonPool.value, speciesId)
         newPokemon.value = null
@@ -202,6 +206,7 @@ export const useGameStore = defineStore('game', () => {
         wildPokemonPool,
         availablePokemonPool,
         debug,
+        newPokemon,
         getTile,
         createTile,
         generateBorderTiles,
@@ -210,7 +215,6 @@ export const useGameStore = defineStore('game', () => {
         movePokemon,
         updatePokemonSkillWeight,
         tick,
-        newPokemon,
         acceptNewPokemon,
         rejectNewPokemon,
     }
