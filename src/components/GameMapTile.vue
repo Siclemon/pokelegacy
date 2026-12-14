@@ -127,19 +127,22 @@ const newPokemonId = computed(() => {
 
 <style scoped>
 .tooltip {
-    display: none;
+    display: flex;
+    visibility: hidden;
     position: absolute;
     left: 90%;
     bottom: 90%;
     z-index: 1;
-    transition: opacity 0.5s;
+    transition:
+        opacity 0.2s,
+        visibility 0.2s;
     opacity: 0;
 }
 .tile:not(.wild):hover:not(:has(*:not(.tile__pokemon):hover)) .tooltip,
 .tooltip:hover {
-    display: flex;
+    visibility: visible;
     opacity: 1;
-    /* transition: 1s; */
+    transition-delay: 0.3s;
 }
 .tile {
     position: relative;
