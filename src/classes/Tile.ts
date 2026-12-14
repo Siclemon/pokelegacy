@@ -188,4 +188,8 @@ export class Tile {
     get food(): number {
         return this.resources.food.reduce((acc, v) => acc + v.quantity, 0)
     }
+
+    get(resource: ResourceName): number {
+        return this.resources[resource].reduce((acc, v) => acc + v.quantity, 0)
+    }
 }

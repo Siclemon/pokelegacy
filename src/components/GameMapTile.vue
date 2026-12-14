@@ -6,6 +6,7 @@ import { useGameStore } from '@/stores/game.ts'
 import GameMapTileWildPokemon from './GameMapTileWildPokemon.vue'
 import ProgressBar from './ProgressBar.vue'
 import GameMapTileNewPokemon from './GameMapTileNewPokemon.vue'
+import GameMapTileData from './GameMapTileData.vue'
 
 const props = defineProps<{ tile: Tile }>()
 const game = useGameStore()
@@ -117,11 +118,31 @@ const newPokemonId = computed(() => {
                 :pokemon
             />
         </div>
+        <GameMapTileData
+            :tile
+            class="tooltip"
+        ></GameMapTileData>
     </div>
 </template>
 
 <style scoped>
+.tooltip {
+    display: none;
+    position: absolute;
+    left: 90%;
+    bottom: 90%;
+    z-index: 1;
+    transition: opacity 0.5s;
+    opacity: 0;
+}
+.tile:not(.wild):hover:not(:has(*:not(.tile__pokemon):hover)) .tooltip,
+.tooltip:hover {
+    display: flex;
+    opacity: 1;
+    /* transition: 1s; */
+}
 .tile {
+    position: relative;
     height: 150px;
     width: 150px;
     display: grid;

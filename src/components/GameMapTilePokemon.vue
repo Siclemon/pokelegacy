@@ -25,11 +25,12 @@ const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.s
             @dragend="game.draggedSpeciesId = null"
             @mouseenter="game.debug = pokemon"
             :popovertarget="tooltipId"
-        ></button>
-        <GameMapTilePokemonData
-            :pokemon
-            :id="tooltipId"
-        />
+        >
+            <GameMapTilePokemonData
+                :pokemon
+                :id="tooltipId"
+            />
+        </button>
     </div>
 </template>
 
@@ -37,7 +38,6 @@ const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.s
 .pokemon {
     height: 45px;
     width: 45px;
-    /* background-color: v-bind(color); */
     background: none;
     border-radius: 10%;
     border: none;
