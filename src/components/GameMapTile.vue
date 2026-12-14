@@ -78,13 +78,13 @@ const newPokemonId = computed(() => {
         >
             <ProgressBar
                 :value="tile.gatherable / 10"
-                :height="60"
+                :height="50"
                 :width="10"
                 fill-color="#81bd27"
             />
             <ProgressBar
                 :value="tile.food / 10"
-                :height="60"
+                :height="50"
                 :width="10"
                 fill-color="#d55524"
             />
@@ -96,16 +96,19 @@ const newPokemonId = computed(() => {
                 :height="5"
                 :width="120"
                 fill-color="#88ff00"
+                class="exploration_bar"
             />
             <GameMapTileWildPokemon
                 v-if="showWildPokemon || tile.wildPokemon"
                 :pokemon="tile.wildPokemon!"
                 @mouseenter="game.debug = tile.wildPokemon!"
+                class="center"
             />
         </template>
         <GameMapTileNewPokemon
             v-if="newPokemonId"
             :species-id="newPokemonId"
+            class="tile__new_pokemon center"
         />
         <div class="tile__pokemon">
             <GameMapTilePokemon
@@ -121,11 +124,13 @@ const newPokemonId = computed(() => {
 .tile {
     height: 150px;
     width: 150px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    display: grid;
+    grid-template:
+        '. . res' 50px
+        '. center .' auto
+        'pokes pokes pokes' auto/ 1fr 1fr 1fr;
     box-sizing: border-box;
-    gap: 5px;
+    column-gap: 5px;
     padding: 3px;
     border: 1px solid #0001;
     grid-row: v-bind('tile.x + (1-game.minCoordinates.x)');
@@ -136,13 +141,17 @@ const newPokemonId = computed(() => {
     height: 60px;
     display: flex;
     gap: 3px;
-    align-self: end;
+    align-self: start;
+    justify-self: end;
+    grid-area: res;
 }
 
 .tile__pokemon {
     display: flex;
     justify-content: start;
     gap: 3px;
+    align-self: end;
+    grid-area: pokes;
 }
 
 .prairie {
@@ -167,6 +176,17 @@ const newPokemonId = computed(() => {
     background-color: black;
     mix-blend-mode: hue;
     pointer-events: none;
+}
+
+.center {
+    grid-area: center;
+    align-self: center;
+    justify-self: center;
+}
+
+.exploration_bar {
+    grid-column: span 3;
+    justify-self: center;
 }
 
 .no {
