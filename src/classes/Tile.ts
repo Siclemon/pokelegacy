@@ -149,30 +149,24 @@ export class Tile {
     }
 
     gather() {
+        const gathered = this.chooseGatheredResource()
         const tickGathering = this.gathering
-        const availableStorage = this.getAvailableStorageForType('foodBasic')
+        const availableStorage = this.getAvailableStorageForType(gathered)
         const realGathering = Math.min(tickGathering, availableStorage)
         if (realGathering <= 0) return
         this.gatherable -= realGathering
-        const gathered = this.chooseGatheredResource()
         console.log(gathered)
         this.resources[gathered].push({ age: 0, quantity: realGathering })
     }
 
     chooseGatheredResource(): ResourceName {
-        if (this.biome.gatherable.length === 1) return this.biome.gatherable[0]!.resource
-        let i
+        let rng = Math.random()
+        for (const option of this.biome.gatherable) {
+            if (rng < option.part) return option.resource
+            rng -= option.part
+        }
 
-        const weights = [this.biome.gatherable[0]!.part]
-
-        for (i = 1; i < this.biome.gatherable.length; i++)
-            weights[i] = this.biome.gatherable[i]!.part + weights[i - 1]!
-
-        const random = Math.random() * weights[weights.length - 1]!
-
-        for (i = 0; i < weights.length; i++) if (weights[i]! > random) break
-
-        return this.biome.gatherable[i]!.resource
+        return this.biome.gatherable[0]!.resource
     }
 
     get gathering(): number {
