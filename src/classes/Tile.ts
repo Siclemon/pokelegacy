@@ -142,7 +142,7 @@ export class Tile {
 
         let farmingWork = 0
         for (const pokemon of this.pokemon) {
-            farmingWork += pokemon.farmingEfficiency
+            farmingWork += pokemon.getEfficiency('farming')
         }
 
         return this.stats.vegetation * GROWTH_FROM_VEGETATION + farmingWork * GROWTH_FROM_FARMING
@@ -287,6 +287,6 @@ export class Tile {
     }
 
     getTotalPokemonEfficiency(type: SkillEfficiency) {
-        return this.pokemon.reduce((acc, pokemon) => acc + pokemon[`${type}Efficiency`], 0)
+        return this.pokemon.reduce((acc, pokemon) => acc + pokemon.getEfficiency(type), 0)
     }
 }

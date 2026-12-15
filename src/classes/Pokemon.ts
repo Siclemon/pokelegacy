@@ -1,5 +1,12 @@
 import { SPECIES } from '@/data/species'
-import type { SkillName, Species, SpeciesId, TileStatName, TileStatNameNoHype } from '@/types'
+import type {
+    SkillEfficiency,
+    SkillName,
+    Species,
+    SpeciesId,
+    TileStatName,
+    TileStatNameNoHype,
+} from '@/types'
 import { clamp, incrementTowards } from '@/utils'
 
 const DEFAULT_HAPPINESS = 0.25
@@ -42,54 +49,27 @@ export class Pokemon {
         return 1 - (this.skillsWeights[0] + this.skillsWeights[1])
     }
 
-    get gatheringEfficiency(): number {
-        return (
-            this.workEfficiency *
-            (this.getSkillPower('gathering') + this.unusedSkillWeight * PASSIVE_GATHERING_RATE)
-        )
-    }
+    getEfficiency(skill: SkillEfficiency): number {
+        switch (skill) {
+            case 'gathering':
+                return (
+                    this.workEfficiency *
+                    (this.getSkillPower('gathering') +
+                        this.unusedSkillWeight * PASSIVE_GATHERING_RATE)
+                )
 
-    get explorationEfficiency(): number {
-        return this.workEfficiency * (this.getSkillPower('exploration') + 1)
-    }
+            case 'exploration':
+                return this.workEfficiency * (this.getSkillPower('exploration') + 1)
 
-    get combatEfficiency(): number {
-        return (
-            this.workEfficiency *
-            ((this.getSkillPower('combat') + 1) * COMBAT_CAPACITY_MULTIPLIER * this.power)
-        )
-    }
+            case 'combat':
+                return (
+                    this.workEfficiency *
+                    ((this.getSkillPower('combat') + 1) * COMBAT_CAPACITY_MULTIPLIER * this.power)
+                )
 
-    get farmingEfficiency(): number {
-        return this.workEfficiency * this.getSkillPower('farming')
-    }
-
-    get scentEfficiency(): number {
-        return this.workEfficiency * this.getSkillPower('scent')
-    }
-
-    get heatEfficiency(): number {
-        return this.workEfficiency * this.getSkillPower('heat')
-    }
-
-    get coldEfficiency(): number {
-        return this.workEfficiency * this.getSkillPower('cold')
-    }
-
-    get odorEfficiency(): number {
-        return this.workEfficiency * this.getSkillPower('odor')
-    }
-
-    get lightEfficiency(): number {
-        return this.workEfficiency * this.getSkillPower('light')
-    }
-
-    get waterEfficiency(): number {
-        return this.workEfficiency * this.getSkillPower('water')
-    }
-
-    get musicEfficiency(): number {
-        return this.workEfficiency * this.getSkillPower('music')
+            default:
+                return this.workEfficiency * this.getSkillPower(skill)
+        }
     }
 
     get workEfficiency(): number {
