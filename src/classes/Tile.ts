@@ -11,7 +11,7 @@ import type {
 import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
 import { WildPokemon } from './WildPokemon'
-import { randomElement } from '@/utils'
+import { randomElement, remove } from '@/utils'
 
 const GROWTH_CONDITIONS = {
     MIN_BRIGHTNESS: 4,
@@ -25,6 +25,7 @@ const GATHERING_RATE = 0.125
 const MAX_STORAGE = 10
 const FOOD_RESOURCES: ResourceName[] = ['foodBasic', 'foodCooked', 'foodRotten']
 const MATERIALS_RESOURCES: ResourceName[] = ['wood', 'stone']
+const ROTTING_AGE = 300
 
 export class Tile {
     static exporationRateCounter = 1
@@ -48,9 +49,9 @@ export class Tile {
         this.pokemon = []
         this.weather = 'none'
         this.resources = {
+            foodRotten: [],
             foodBasic: [],
             foodCooked: [],
-            foodRotten: [],
             wood: [],
             stone: [],
         }
@@ -93,6 +94,8 @@ export class Tile {
             this.ageResources()
             this.grow()
             this.gather()
+            this.rot()
+            this.decayRottenFood()
         } else {
             if (this.wildPokemon && this.state.explored >= this.wildPokemon.spawnThreshold)
                 this.fightWild()
@@ -144,6 +147,22 @@ export class Tile {
             0,
         )
         return Math.min(quantity, this.gatherable)
+    }
+
+    rot() {
+        const rotting = this.resources.foodBasic.filter(unit => unit.age >= this.rottingRate)
+        for (const unit of rotting) {
+            remove(this.resources.foodBasic, unit)
+            this.resources.foodRotten.push({ age: 0, quantity: unit.quantity })
+        }
+    }
+
+    get rottingRate() {
+        return ROTTING_AGE * (1 + (5 - this.stats.heat) * 0.1)
+    }
+
+    decayRottenFood() {
+        this.resources.foodRotten = this.resources.foodRotten.filter(unit => unit.age < this.rottingRate * 3)
     }
 
     explore() {

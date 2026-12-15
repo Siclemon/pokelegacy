@@ -88,7 +88,7 @@ const newPokemonId = computed(() => {
                 :height="50"
                 :width="10"
                 :colors="[
-                    { value: tile.get('foodRotten') / 10, color: 'brown' },
+                    { value: tile.get('foodRotten') / 10, color: 'saddlebrown' },
                     { value: tile.get('foodBasic') / 10, color: 'orange' },
                     { value: tile.get('foodCooked') / 10, color: 'gold' },
                 ]"
