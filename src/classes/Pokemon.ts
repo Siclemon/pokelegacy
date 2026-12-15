@@ -88,6 +88,10 @@ export class Pokemon {
         return this.workEfficiency * this.getSkillPower('water')
     }
 
+    get musicEfficiency(): number {
+        return this.workEfficiency * this.getSkillPower('music')
+    }
+
     get workEfficiency(): number {
         return 1 + (this.happiness - DEFAULT_HAPPINESS)
     }

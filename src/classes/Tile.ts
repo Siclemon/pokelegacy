@@ -261,6 +261,7 @@ export class Tile {
             this.getTotalPokemonEfficiency('heat') - this.getTotalPokemonEfficiency('cold')
         this.statsModifiers.brightness = this.getTotalPokemonEfficiency('light')
         this.statsModifiers.humidity = this.getTotalPokemonEfficiency('water')
+        this.statsModifiers.hype = this.getTotalPokemonEfficiency('music')
     }
 
     getTotalPokemonEfficiency(type: SkillEfficiency) {

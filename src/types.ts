@@ -52,7 +52,7 @@ export type SkillName =
     | 'sharing'
     | 'synchronize'
     | 'chief'
-    | 'music'
+    | 'music' // ok
     | 'dance'
     | 'heal'
 
@@ -72,6 +72,7 @@ export type SkillEfficiency =
     | 'cold'
     | 'light'
     | 'water'
+    | 'music'
 
 export interface Preference {
     min: number
