@@ -1,6 +1,7 @@
 import type { SPECIES } from './data/species'
 
 export type TileStatName = 'heat' | 'brightness' | 'smell' | 'hype' | 'vegetation' | 'humidity'
+export type TileStatNameNoHype = Exclude<TileStatName, 'hype'>
 
 export type TileState = { status: 'explored' } | { status: 'wild'; explored: number }
 
@@ -88,7 +89,7 @@ export interface Species {
     name: string
     skills: [SkillName, SkillName]
     ability: AbilityName
-    preferences: Record<TileStatName, Preference>
+    preferences: Record<TileStatNameNoHype, Preference>
     mobility: Mobility
     power: number
     health: number

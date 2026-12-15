@@ -8,6 +8,7 @@ import type {
     SpeciesId,
     Preference,
     SkillEfficiency,
+    TileStatNameNoHype,
 } from '@/types'
 import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
@@ -86,8 +87,11 @@ export class Tile {
         return this.pokemon.splice(pokemonIndex, 1)[0]
     }
 
-    matchesPreferences(preferences: Record<TileStatName, Preference>): boolean {
-        for (const [statName, pref] of Object.entries(preferences) as [TileStatName, Preference][])
+    matchesPreferences(preferences: Record<TileStatNameNoHype, Preference>): boolean {
+        for (const [statName, pref] of Object.entries(preferences) as [
+            TileStatNameNoHype,
+            Preference,
+        ][])
             if (this.stats[statName] < pref.min || this.stats[statName] > pref.max) return false
         return true
     }

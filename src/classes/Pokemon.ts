@@ -1,5 +1,5 @@
 import { SPECIES } from '@/data/species'
-import type { SkillName, Species, SpeciesId, TileStatName } from '@/types'
+import type { SkillName, Species, SpeciesId, TileStatName, TileStatNameNoHype } from '@/types'
 import { clamp, incrementTowards } from '@/utils'
 
 const DEFAULT_HAPPINESS = 0.25
@@ -130,12 +130,13 @@ export class Pokemon {
     getHappinessModifier(tileStats: Record<TileStatName, number>): number {
         let happinessModifier = -this.hunger
         for (const [stat, value] of Object.entries(tileStats) as [TileStatName, number][]) {
+            if (stat === 'hype') continue
             happinessModifier += this.computePreferenceMatching(stat, value)
         }
         return happinessModifier
     }
 
-    computePreferenceMatching(statName: TileStatName, value: number): number {
+    computePreferenceMatching(statName: TileStatNameNoHype, value: number): number {
         const prefs = this.species.preferences[statName]
         if (value > prefs.max) return -(value - prefs.max) * HAPPINESS_LOSS_FROM_TILE
         if (value < prefs.min) return -(prefs.min - value) * HAPPINESS_LOSS_FROM_TILE
