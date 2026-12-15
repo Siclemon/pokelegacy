@@ -257,6 +257,10 @@ export class Tile {
             this.getTotalPokemonEfficiency('scent') -
             this.getTotalPokemonEfficiency('odor') -
             this.get('foodRotten') / 2
+        this.statsModifiers.heat =
+            this.getTotalPokemonEfficiency('heat') - this.getTotalPokemonEfficiency('cold')
+        this.statsModifiers.brightness = this.getTotalPokemonEfficiency('light')
+        this.statsModifiers.humidity = this.getTotalPokemonEfficiency('water')
     }
 
     getTotalPokemonEfficiency(type: SkillEfficiency) {

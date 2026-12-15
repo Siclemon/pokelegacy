@@ -68,8 +68,24 @@ export class Pokemon {
         return this.workEfficiency * this.getSkillPower('scent')
     }
 
+    get heatEfficiency(): number {
+        return this.workEfficiency * this.getSkillPower('heat')
+    }
+
+    get coldEfficiency(): number {
+        return this.workEfficiency * this.getSkillPower('cold')
+    }
+
     get odorEfficiency(): number {
         return this.workEfficiency * this.getSkillPower('odor')
+    }
+
+    get lightEfficiency(): number {
+        return this.workEfficiency * this.getSkillPower('light')
+    }
+
+    get waterEfficiency(): number {
+        return this.workEfficiency * this.getSkillPower('water')
     }
 
     get workEfficiency(): number {
