@@ -148,7 +148,7 @@ export const useGameStore = defineStore('game', () => {
         for (const tile of map.value.values())
             for (const pokemon of tile.pokemon) {
                 const needed = pokemon.eat
-                const eaten = pokemon.feed(tile.useResource('food', needed))
+                const eaten = pokemon.feed(tile.useResource('foodBasic', needed))
                 if (eaten < needed) stillHungry.push({ pokemon, tile })
             }
 
@@ -157,7 +157,7 @@ export const useGameStore = defineStore('game', () => {
             let needed = pokemon.eat
             const neighboringTiles = getAdjacentTiles(hungry.tile)
             for (const neighboringTile of neighboringTiles) {
-                const eaten = pokemon.feed(neighboringTile.useResource('food', needed))
+                const eaten = pokemon.feed(neighboringTile.useResource('foodBasic', needed))
                 needed -= eaten
                 if (needed <= 0) break
             }
@@ -179,7 +179,7 @@ export const useGameStore = defineStore('game', () => {
             (tile) =>
                 tile.matchesPreferences(SPECIES[speciesId].preferences) &&
                 tile.matchesConstraints(speciesId) &&
-                tile.food >= 3,
+                tile.get('foodBasic') >= 3,
         )
         return randomElement(tileCandidates)
     }

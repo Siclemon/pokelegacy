@@ -7,6 +7,7 @@ import GameMapTileWildPokemon from './GameMapTileWildPokemon.vue'
 import ProgressBar from './ProgressBar.vue'
 import GameMapTileNewPokemon from './GameMapTileNewPokemon.vue'
 import GameMapTileData from './GameMapTileData.vue'
+import ProgressBarComposed from './ProgressBarComposed.vue'
 
 const props = defineProps<{ tile: Tile }>()
 const game = useGameStore()
@@ -83,11 +84,14 @@ const newPokemonId = computed(() => {
                 :width="10"
                 fill-color="#81bd27"
             />
-            <ProgressBar
-                :value="tile.food / 10"
+            <ProgressBarComposed
                 :height="50"
                 :width="10"
-                fill-color="#d55524"
+                :colors="[
+                    { value: tile.get('foodRotten') / 10, color: 'brown' },
+                    { value: tile.get('foodBasic') / 10, color: 'orange' },
+                    { value: tile.get('foodCooked') / 10, color: 'gold' },
+                ]"
             />
         </div>
         <template v-if="tile.state.status === 'wild'">

@@ -19,7 +19,10 @@ export interface Weather {
     effect: (scope: TileStatName, value: number) => void
 }
 
-export type ResourceName = 'food' | 'wood' | 'stone' | 'cookedFood'
+export type ResourceName = FoodResource | MaterialResource
+
+export type FoodResource = 'foodBasic' | 'foodCooked' | 'foodRotten'
+export type MaterialResource = 'wood' | 'stone'
 
 export interface Resource {
     age: number

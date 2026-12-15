@@ -23,6 +23,8 @@ const GROWTH_FROM_VEGETATION = 0.0083
 const GROWTH_FROM_FARMING = 0.0833
 const GATHERING_RATE = 0.125
 const MAX_STORAGE = 10
+const FOOD_RESOURCES: ResourceName[] = ['foodBasic', 'foodCooked', 'foodRotten']
+const MATERIALS_RESOURCES: ResourceName[] = ['wood', 'stone']
 
 export class Tile {
     static exporationRateCounter = 1
@@ -46,8 +48,9 @@ export class Tile {
         this.pokemon = []
         this.weather = 'none'
         this.resources = {
-            food: [],
-            cookedFood: [],
+            foodBasic: [],
+            foodCooked: [],
+            foodRotten: [],
             wood: [],
             stone: [],
         }
@@ -128,10 +131,11 @@ export class Tile {
 
     gather() {
         const tickGathering = this.gathering
-        if (tickGathering <= 0) return
-        this.gatherable -= tickGathering
-        this.resources.food.push({ age: 0, quantity: tickGathering })
-        this.limitResourceQuantity('food')
+        const availableStorage = this.getAvailableStorageForType('foodBasic')
+        const realGathering = Math.min(tickGathering, availableStorage)
+        if (realGathering <= 0) return
+        this.gatherable -= realGathering
+        this.resources.foodBasic.push({ age: 0, quantity: realGathering })
     }
 
     get gathering(): number {
@@ -185,11 +189,18 @@ export class Tile {
         return totalUsed
     }
 
-    get food(): number {
-        return this.resources.food.reduce((acc, v) => acc + v.quantity, 0)
+    get(resource: ResourceName): number {
+        this.getAvailableStorageForType('foodBasic')
+        return this.resources[resource].reduce((acc, v) => acc + v.quantity, 0)
     }
 
-    get(resource: ResourceName): number {
-        return this.resources[resource].reduce((acc, v) => acc + v.quantity, 0)
+    getAvailableStorageForType(resourceName: ResourceName) {
+        const type = FOOD_RESOURCES.includes(resourceName) ? FOOD_RESOURCES : MATERIALS_RESOURCES
+        const usedStorage = type.reduce(
+            (acc, resource) =>
+                acc + this.resources[resource].reduce((acc, unit) => acc + unit.quantity, 0),
+            0,
+        )
+        return MAX_STORAGE - usedStorage
     }
 }
