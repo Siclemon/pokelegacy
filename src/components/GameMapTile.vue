@@ -93,6 +93,14 @@ const newPokemonId = computed(() => {
                     { value: tile.get('foodCooked') / 10, color: 'gold' },
                 ]"
             />
+            <ProgressBarComposed
+                :height="50"
+                :width="10"
+                :colors="[
+                    { value: tile.get('wood') / 10, color: 'saddlebrown' },
+                    { value: tile.get('stone') / 10, color: 'grey' },
+                ]"
+            />
         </div>
         <template v-if="tile.state.status === 'wild'">
             <ProgressBar

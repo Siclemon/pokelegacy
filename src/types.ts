@@ -11,6 +11,7 @@ export interface Biome {
     name: BiomeName
     stats: Record<TileStatName, number>
     constraints: Mobility[]
+    gatherable: { resource: ResourceName; part: number }[]
 }
 
 export type WeatherName = 'none' | 'sunny' | 'rain' | 'snow' | 'sandstorm' | 'foggy'

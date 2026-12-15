@@ -12,6 +12,7 @@ export const BIOMES: Record<BiomeName, Biome> = {
             humidity: 5,
         },
         constraints: ['walk', 'fly'],
+        gatherable: [{ resource: 'foodBasic', part: 1 }],
     },
     forest: {
         name: 'forest',
@@ -24,5 +25,9 @@ export const BIOMES: Record<BiomeName, Biome> = {
             humidity: 5,
         },
         constraints: ['walk', 'fly'],
+        gatherable: [
+            { resource: 'foodBasic', part: 0.85 },
+            { resource: 'wood', part: 0.15 },
+        ],
     },
 }
