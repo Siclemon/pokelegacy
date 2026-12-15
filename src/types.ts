@@ -30,18 +30,20 @@ export interface Resource {
 }
 
 export type SkillName =
-    | 'farming'
-    | 'gathering'
+    | 'farming' // ok
+    | 'gathering' // ok
     | 'cut'
     | 'dig'
     | 'cooking'
-    | 'exploration'
-    | 'combat'
+    | 'exploration' // ok
+    | 'combat' // ok
     | 'building'
     | 'fire'
-    | 'smell'
+    | 'scent'
+    | 'odor'
     | 'heat'
     | 'cold'
+    | 'light'
     | 'weather'
     | 'terraforming'
     | 'moving'
@@ -57,6 +59,8 @@ export interface Skill {
     name: SkillName
     level: number
 }
+
+export type SkillEfficiency = 'farming' | 'gathering' | 'combat' | 'exploration' | 'scent' | 'odor'
 
 export interface Preference {
     min: number

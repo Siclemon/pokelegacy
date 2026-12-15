@@ -7,11 +7,12 @@ import type {
     TileState,
     SpeciesId,
     Preference,
+    SkillEfficiency,
 } from '@/types'
 import type { Pokemon } from './Pokemon'
 import { SPECIES } from '@/data/species'
 import { WildPokemon } from './WildPokemon'
-import { randomElement, remove } from '@/utils'
+import { incrementTowards, randomElement, remove } from '@/utils'
 
 const GROWTH_CONDITIONS = {
     MIN_BRIGHTNESS: 4,
@@ -26,6 +27,7 @@ const MAX_STORAGE = 10
 const FOOD_RESOURCES: ResourceName[] = ['foodBasic', 'foodCooked', 'foodRotten']
 const MATERIALS_RESOURCES: ResourceName[] = ['wood', 'stone']
 const ROTTING_AGE = 300
+const STAT_CHANGE_RATE = 0.02
 
 export class Tile {
     static exporationRateCounter = 1
@@ -33,6 +35,7 @@ export class Tile {
     y: number
     biome: Biome
     stats: Record<TileStatName, number>
+    statsModifiers: Record<TileStatName, number>
     resources: Record<ResourceName, Resource[]>
     pokemon: Pokemon[]
     weather: WeatherName
@@ -46,6 +49,14 @@ export class Tile {
         this.y = y
         this.biome = biome
         this.stats = { ...biome.stats }
+        this.statsModifiers = {
+            brightness: 0,
+            heat: 0,
+            smell: 0,
+            hype: 0,
+            vegetation: 0,
+            humidity: 0,
+        }
         this.pokemon = []
         this.weather = 'none'
         this.resources = {
@@ -96,6 +107,7 @@ export class Tile {
             this.gather()
             this.rot()
             this.decayRottenFood()
+            this.updateTileStats()
         } else {
             if (this.wildPokemon && this.state.explored >= this.wildPokemon.spawnThreshold)
                 this.fightWild()
@@ -126,7 +138,7 @@ export class Tile {
 
         let farmingWork = 0
         for (const pokemon of this.pokemon) {
-            farmingWork += pokemon.getSkillPower('farming')
+            farmingWork += pokemon.farmingEfficiency
         }
 
         return this.stats.vegetation * GROWTH_FROM_VEGETATION + farmingWork * GROWTH_FROM_FARMING
@@ -142,15 +154,12 @@ export class Tile {
     }
 
     get gathering(): number {
-        const quantity = this.pokemon.reduce(
-            (acc, poke) => acc + poke.gatheringCapacity * GATHERING_RATE,
-            0,
-        )
+        const quantity = this.getTotalPokemonEfficiency('gathering') * GATHERING_RATE
         return Math.min(quantity, this.gatherable)
     }
 
     rot() {
-        const rotting = this.resources.foodBasic.filter(unit => unit.age >= this.rottingRate)
+        const rotting = this.resources.foodBasic.filter((unit) => unit.age >= this.rottingRate)
         for (const unit of rotting) {
             remove(this.resources.foodBasic, unit)
             this.resources.foodRotten.push({ age: 0, quantity: unit.quantity })
@@ -162,20 +171,20 @@ export class Tile {
     }
 
     decayRottenFood() {
-        this.resources.foodRotten = this.resources.foodRotten.filter(unit => unit.age < this.rottingRate * 3)
+        this.resources.foodRotten = this.resources.foodRotten.filter(
+            (unit) => unit.age < this.rottingRate * 3,
+        )
     }
 
     explore() {
         if (this.state.status === 'explored') return
-        this.state.explored +=
-            this.pokemon.reduce((acc, poke) => acc + poke.exploringCapacity, 0) *
-            this.explorationRate
+        this.state.explored += this.getTotalPokemonEfficiency('exploration') * this.explorationRate
         if (this.state.explored >= 100) this.state = { status: 'explored' }
     }
 
     fightWild() {
         if (!this.wildPokemon) return
-        this.wildPokemon.health -= this.pokemon.reduce((acc, poke) => acc + poke.combatCapacity, 0)
+        this.wildPokemon.health -= this.getTotalPokemonEfficiency('combat')
         if (this.wildPokemon.health > 0) this.damagePokemons()
     }
 
@@ -221,5 +230,36 @@ export class Tile {
             0,
         )
         return MAX_STORAGE - usedStorage
+    }
+
+    get hasPokemon() {
+        return this.pokemon.length > 0
+    }
+
+    updateTileStats() {
+        this.updateStatModifiers()
+        for (const [stat, value] of Object.entries(this.stats) as [TileStatName, number][]) {
+            const current = value
+            const base = this.biome.stats[stat]
+            const mod = this.statsModifiers[stat]
+            const target = base + mod
+            this.stats[stat] = incrementTowards(
+                current,
+                target,
+                Math.abs(current - target) * STAT_CHANGE_RATE,
+            )
+        }
+    }
+
+    updateStatModifiers() {
+        this.statsModifiers.vegetation = this.getTotalPokemonEfficiency('farming')
+        this.statsModifiers.smell =
+            this.getTotalPokemonEfficiency('scent') -
+            this.getTotalPokemonEfficiency('odor') -
+            this.get('foodRotten') / 2
+    }
+
+    getTotalPokemonEfficiency(type: SkillEfficiency) {
+        return this.pokemon.reduce((acc, pokemon) => acc + pokemon[`${type}Efficiency`], 0)
     }
 }

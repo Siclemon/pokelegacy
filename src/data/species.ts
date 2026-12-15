@@ -4,7 +4,7 @@ export const SPECIES = {
     420: {
         id: 420,
         name: 'Cherubi',
-        skills: ['farming', 'smell'],
+        skills: ['farming', 'scent'],
         ability: 'idk',
         mobility: 'walk',
         preferences: {

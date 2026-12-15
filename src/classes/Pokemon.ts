@@ -42,22 +42,34 @@ export class Pokemon {
         return 1 - (this.skillsWeights[0] + this.skillsWeights[1])
     }
 
-    get gatheringCapacity(): number {
+    get gatheringEfficiency(): number {
         return (
             this.workEfficiency *
             (this.getSkillPower('gathering') + this.unusedSkillWeight * PASSIVE_GATHERING_RATE)
         )
     }
 
-    get exploringCapacity(): number {
+    get explorationEfficiency(): number {
         return this.workEfficiency * (this.getSkillPower('exploration') + 1)
     }
 
-    get combatCapacity(): number {
+    get combatEfficiency(): number {
         return (
             this.workEfficiency *
             ((this.getSkillPower('combat') + 1) * COMBAT_CAPACITY_MULTIPLIER * this.power)
         )
+    }
+
+    get farmingEfficiency(): number {
+        return this.workEfficiency * this.getSkillPower('farming')
+    }
+
+    get scentEfficiency(): number {
+        return this.workEfficiency * this.getSkillPower('scent')
+    }
+
+    get odorEfficiency(): number {
+        return this.workEfficiency * this.getSkillPower('odor')
     }
 
     get workEfficiency(): number {
@@ -69,7 +81,7 @@ export class Pokemon {
     }
 
     getSkillPower(skill: SkillName): number {
-        return this.getSkillWeight(skill) * (1 + this.level / 10)
+        return this.getSkillWeight(skill) * (0.9 + this.level / 10)
     }
 
     tick(tileStats: Record<TileStatName, number>) {
