@@ -13,6 +13,10 @@ function handleDragstart() {
 }
 
 const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.speciesId}.png')`)
+
+function closeTooltip() {
+    document.getElementById(tooltipId)?.hidePopover()
+}
 </script>
 
 <template>
@@ -29,6 +33,8 @@ const sprite = computed(() => `url('/src/assets/images/pokemon/${props.pokemon.s
         <GameMapTilePokemonData
             :pokemon
             :id="tooltipId"
+            popover="auto"
+            @close="closeTooltip"
         />
     </div>
 </template>

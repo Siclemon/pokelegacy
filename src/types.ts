@@ -49,7 +49,7 @@ export type SkillName =
     | 'water' // ok
     | 'weather'
     | 'terraforming'
-    | 'moving'
+    | 'transport'
     | 'delivery'
     | 'sharing'
     | 'synchronize'
@@ -76,6 +76,7 @@ export type SkillEfficiency =
     | 'water'
     | 'music'
     | 'cut'
+    | 'transport'
 
 export interface Preference {
     min: number

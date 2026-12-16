@@ -3,7 +3,7 @@ import { Tile } from '@/classes/Tile'
 import { WildPokemon } from '@/classes/WildPokemon'
 import { BIOMES } from '@/data/biomes'
 import { SPECIES } from '@/data/species'
-import type { BiomeName, SpeciesId } from '@/types'
+import type { BiomeName, ResourceName, SpeciesId } from '@/types'
 import { getAdjacentCoordinates, randomElement, remove, toTileKey } from '@/utils'
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
@@ -128,6 +128,7 @@ export const useGameStore = defineStore('game', () => {
         tickTiles()
         feedAllPokemon()
         if (gameLoopCounter % 3 === 0) trySpawningPokemon()
+        transportResources()
     }
 
     function tickTiles() {
@@ -161,6 +162,15 @@ export const useGameStore = defineStore('game', () => {
                 needed -= eaten
                 if (needed <= 0) break
             }
+        }
+    }
+
+    function transportResources() {
+        for (const route of transportRoutes.value) {
+            if (!route.resource || route.origin == route.destination) continue
+            const transported = route.origin.useResource(route.resource, route.rate() * 0.1) // 0.1 should be a constant
+            route.destination.resources[route.resource].push({ age: 0, quantity: transported })
+            // NEED TO KEEP THE AGE OF THE STACKS
         }
     }
 
@@ -198,6 +208,67 @@ export const useGameStore = defineStore('game', () => {
         newPokemon.value = null
     }
 
+    interface TransportRoute {
+        transporter: Pokemon
+        origin: Tile
+        destination: Tile
+        resource: ResourceName | undefined
+        rate: () => number
+    }
+
+    const transportRoutes = ref<TransportRoute[]>([])
+    const updatingTransportRouteId = ref<SpeciesId | null>(null)
+    const clickableTiles = ref<Set<Tile>>(new Set())
+
+    function newTransportRoute(pokemon: Pokemon, tile: Tile): TransportRoute {
+        const newRoute = {
+            transporter: pokemon,
+            origin: tile,
+            destination: tile,
+            resource: undefined,
+            rate: function (): number {
+                return this.transporter.getEfficiency('transport')
+            },
+        }
+        transportRoutes.value.push(newRoute)
+        return newRoute
+    }
+
+    function findTransportRoute(speciesId: SpeciesId): TransportRoute | undefined {
+        return transportRoutes.value.find((route) => route.transporter.speciesId === speciesId)
+    }
+
+    function choseRouteDestination(pokemon: Pokemon, tile: Tile) {
+        if (!findTransportRoute(pokemon.speciesId)) newTransportRoute(pokemon, tile)
+        updatingTransportRouteId.value = pokemon.speciesId
+        const adjacentTiles = getAdjacentTiles(tile)
+        const possibleDestinations = adjacentTiles.filter(
+            (tile) => tile.state.status === 'explored',
+        )
+        possibleDestinations.forEach((tile) => {
+            clickableTiles.value.add(tile)
+            tile.clickable = true
+        })
+    }
+
+    function pickRouteDestination(tile: Tile) {
+        if (!updatingTransportRouteId.value) return
+        const route = findTransportRoute(updatingTransportRouteId.value)
+        if (!route) return
+        route.destination = tile
+        updatingTransportRouteId.value = null
+        clickableTiles.value.forEach((tile) => {
+            clickableTiles.value.delete(tile)
+            tile.clickable = false
+        })
+    }
+
+    function updateRouteResource(pokemon: Pokemon, resourceName: ResourceName, tile: Tile) {
+        const route = findTransportRoute(pokemon.speciesId) ?? newTransportRoute(pokemon, tile)
+        if (!route) return
+        route.resource = resourceName
+    }
+
     return {
         map,
         draggedSpeciesId,
@@ -213,9 +284,14 @@ export const useGameStore = defineStore('game', () => {
         generateAdjacentTiles,
         addPokemon,
         movePokemon,
+        findPokemon,
         updatePokemonSkillWeight,
         tick,
         acceptNewPokemon,
         rejectNewPokemon,
+        choseRouteDestination,
+        pickRouteDestination,
+        transportRoutes,
+        updateRouteResource,
     }
 })

@@ -7,22 +7,18 @@ defineProps<{ pokemon: Pokemon }>()
 </script>
 
 <template>
-    <div
-        class="pokemon__data"
-        popover="auto"
-    >
+    <div class="pokemon__data">
         <div class="pokemon__name">
             #{{ pokemon.speciesId }} {{ pokemon.species.name }} - lvl.{{ pokemon.level }}
         </div>
         {{ pokemon.species.ability }}
         <div class="pokemon__skills">
             <GameMapTilePokemonDataSkill
+                v-for="index in [0, 1]"
+                :key="index"
                 :pokemon
-                :skill-index="0"
-            />
-            <GameMapTilePokemonDataSkill
-                :pokemon
-                :skill-index="1"
+                :skill-index="index"
+                @close="$emit('close')"
             />
         </div>
         Happiness: {{ (pokemon.happiness * 100).toFixed(1) }}/100

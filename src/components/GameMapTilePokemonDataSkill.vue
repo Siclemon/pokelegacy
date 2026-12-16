@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Pokemon } from '@/classes/Pokemon'
 import { useGameStore } from '@/stores/game'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const game = useGameStore()
 const props = defineProps<{ pokemon: Pokemon; skillIndex: 0 | 1 }>()
+const skill = computed(() => props.pokemon.species.skills[props.skillIndex])
+const tile = computed(() => game.findPokemon(props.pokemon.speciesId)!)
 const value = ref<number>(props.pokemon.skillsWeights[props.skillIndex])
 function onInput() {
     game.updatePokemonSkillWeight(props.pokemon.speciesId, props.skillIndex, value.value)
@@ -16,6 +18,13 @@ watch(
         value.value = props.pokemon.skillsWeights[props.skillIndex]
     },
 )
+
+const emit = defineEmits(['close'])
+
+function choseDestination() {
+    emit('close')
+    game.choseRouteDestination(props.pokemon, tile.value)
+}
 </script>
 
 <template>
@@ -23,7 +32,7 @@ watch(
         :for="'skill' + skillIndex"
         class="pokemon__skill"
     >
-        {{ pokemon.species.skills[props.skillIndex] }}
+        {{ skill }}
         <input
             type="range"
             :id="'skill' + skillIndex"
@@ -34,6 +43,39 @@ watch(
             @input="onInput"
         />
     </label>
+    <template v-if="skill === 'transport'">
+        <button
+            type="button"
+            :popovertarget="`transport-resources-${pokemon.speciesId}`"
+        >
+            Resource
+        </button>
+        <div
+            popover="auto"
+            :id="`transport-resources-${pokemon.speciesId}`"
+        >
+            <label
+                v-for="(unit, resource) in tile.resources"
+                :key="resource"
+                :for="`${tile.x},${tile.y}-${resource}-transport`"
+            >
+                <input
+                    type="radio"
+                    :name="`${pokemon.speciesId}-transport-resource`"
+                    :id="`${tile.x},${tile.y}-${resource}-transport`"
+                    :value="resource"
+                    @input="game.updateRouteResource(pokemon, resource, tile)"
+                />
+                {{ resource }}
+            </label>
+        </div>
+        <button
+            type="button"
+            @click="choseDestination"
+        >
+            Destination
+        </button>
+    </template>
 </template>
 
 <style scoped>

@@ -58,6 +58,10 @@ const newPokemonId = computed(() => {
         return null
     return game.newPokemon.speciesId
 })
+
+function pickDestination() {
+    game.pickRouteDestination(props.tile)
+}
 </script>
 
 <template>
@@ -134,10 +138,33 @@ const newPokemonId = computed(() => {
             :tile
             class="tooltip"
         ></GameMapTileData>
+        <button
+            v-if="tile.clickable"
+            type="button"
+            class="transport-destination"
+            @click="pickDestination"
+        >
+            ↓
+        </button>
     </div>
 </template>
 
 <style scoped>
+.transport-destination {
+    height: 96%;
+    width: 96%;
+    position: absolute;
+    top: 2%;
+    left: 2%;
+    font-size: 2.5rem;
+    background-color: #4ab3f0;
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+        background-color: #3a95ca;
+    }
+}
 .tooltip {
     display: flex;
     visibility: hidden;

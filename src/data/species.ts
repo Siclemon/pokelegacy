@@ -70,7 +70,7 @@ export const SPECIES = {
     532: {
         id: 532,
         name: 'Timburr',
-        skills: ['building', 'moving'],
+        skills: ['building', 'transport'],
         ability: 'idk',
         mobility: 'walk',
         preferences: {
@@ -103,7 +103,7 @@ export const SPECIES = {
     335: {
         id: 335,
         name: 'Zangoose',
-        skills: ['cut', 'combat'],
+        skills: ['cut', 'transport'],
         ability: 'idk',
         mobility: 'walk',
         preferences: {

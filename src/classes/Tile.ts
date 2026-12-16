@@ -45,6 +45,7 @@ export class Tile {
     gatherable: number
     explorationRate: number
     wildPokemon?: WildPokemon
+    clickable: boolean
 
     constructor(x: number, y: number, biome: Biome, wild: boolean, wildPokemon?: WildPokemon) {
         this.x = x
@@ -72,6 +73,7 @@ export class Tile {
         this.gatherable = 0
         this.explorationRate = Tile.exporationRateCounter *= 0.99
         if (wildPokemon) this.wildPokemon = wildPokemon
+        this.clickable = false
     }
 
     canAcceptPokemon(speciesId: SpeciesId): boolean {
@@ -158,7 +160,6 @@ export class Tile {
         const gathered = Math.min(toGather, availableStorage)
         if (gathered <= 0) return
         this.gatherable -= gathered
-        console.log(gatheredResource)
         this.resources[gatheredResource].push({ age: 0, quantity: gathered })
     }
 
