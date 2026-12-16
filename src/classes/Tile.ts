@@ -24,6 +24,7 @@ const GROWTH_CONDITIONS = {
 const GROWTH_FROM_VEGETATION = 0.0083
 const GROWTH_FROM_FARMING = 0.0833
 const GATHERING_RATE = 0.125
+const CUTTING_RATE = 0.05
 const MAX_STORAGE = 10
 const FOOD_RESOURCES: ResourceName[] = ['foodBasic', 'foodCooked', 'foodRotten']
 const MATERIALS_RESOURCES: ResourceName[] = ['wood', 'stone']
@@ -109,6 +110,7 @@ export class Tile {
             this.ageResources()
             this.grow()
             this.gather()
+            if (this.pokemon.some((pokemon) => pokemon.species.skills.includes('cut'))) this.cut()
             this.rot()
             this.decayRottenFood()
             this.updateTileStats()
@@ -149,14 +151,15 @@ export class Tile {
     }
 
     gather() {
-        const gathered = this.chooseGatheredResource()
-        const tickGathering = this.gathering
-        const availableStorage = this.getAvailableStorageForType(gathered)
-        const realGathering = Math.min(tickGathering, availableStorage)
-        if (realGathering <= 0) return
-        this.gatherable -= realGathering
-        console.log(gathered)
-        this.resources[gathered].push({ age: 0, quantity: realGathering })
+        if (this.gatherable <= 0) return
+        const gatheredResource = this.chooseGatheredResource()
+        const toGather = this.gathering
+        const availableStorage = this.getAvailableStorageForType(gatheredResource)
+        const gathered = Math.min(toGather, availableStorage)
+        if (gathered <= 0) return
+        this.gatherable -= gathered
+        console.log(gatheredResource)
+        this.resources[gatheredResource].push({ age: 0, quantity: gathered })
     }
 
     chooseGatheredResource(): ResourceName {
@@ -171,6 +174,21 @@ export class Tile {
 
     get gathering(): number {
         const quantity = this.getTotalPokemonEfficiency('gathering') * GATHERING_RATE
+        return Math.min(quantity, this.gatherable)
+    }
+
+    cut() {
+        if (this.gatherable <= 0) return
+        const toCut = this.cutting
+        const availableStorage = this.getAvailableStorageForType('wood')
+        const cut = Math.min(toCut, availableStorage)
+        if (cut <= 0) return
+        this.gatherable -= cut
+        this.resources.wood.push({ age: 0, quantity: cut })
+    }
+
+    get cutting(): number {
+        const quantity = this.getTotalPokemonEfficiency('cut') * CUTTING_RATE
         return Math.min(quantity, this.gatherable)
     }
 
@@ -268,7 +286,8 @@ export class Tile {
     }
 
     updateStatModifiers() {
-        this.statsModifiers.vegetation = this.getTotalPokemonEfficiency('farming')
+        this.statsModifiers.vegetation =
+            this.getTotalPokemonEfficiency('farming') - this.getTotalPokemonEfficiency('cut') * 2
         this.statsModifiers.smell =
             this.getTotalPokemonEfficiency('scent') -
             this.getTotalPokemonEfficiency('odor') -

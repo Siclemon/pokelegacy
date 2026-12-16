@@ -34,7 +34,7 @@ export interface Resource {
 export type SkillName =
     | 'farming' // ok
     | 'gathering' // ok
-    | 'cut'
+    | 'cut' // ok
     | 'dig'
     | 'cooking'
     | 'exploration' // ok
@@ -75,6 +75,7 @@ export type SkillEfficiency =
     | 'light'
     | 'water'
     | 'music'
+    | 'cut'
 
 export interface Preference {
     min: number
