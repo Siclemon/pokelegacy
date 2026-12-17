@@ -20,6 +20,7 @@ watch(
 )
 
 const emit = defineEmits(['close'])
+const transportResourceId = computed(() => `transport-resources-${props.pokemon.speciesId}`)
 
 function choseDestination() {
     emit('close')
@@ -46,13 +47,14 @@ function choseDestination() {
     <template v-if="skill === 'transport'">
         <button
             type="button"
-            :popovertarget="`transport-resources-${pokemon.speciesId}`"
+            :popovertarget="transportResourceId"
         >
             Resource
         </button>
         <div
-            popover="auto"
-            :id="`transport-resources-${pokemon.speciesId}`"
+            popover="hint"
+            :id="transportResourceId"
+            class="transport-resources"
         >
             <label
                 v-for="(unit, resource) in tile.resources"
@@ -82,5 +84,10 @@ function choseDestination() {
 .pokemon__skill {
     display: flex;
     justify-content: space-between;
+}
+.transport-resources {
+    display: flex;
+    flex-direction: column;
+    position-area: bottom right;
 }
 </style>

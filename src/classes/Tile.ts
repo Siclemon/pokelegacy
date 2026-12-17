@@ -252,6 +252,25 @@ export class Tile {
         return totalUsed
     }
 
+    takeResource(resourceName: ResourceName, quantity: number): Resource[] {
+        const resource = this.resources[resourceName]
+        const totalTaken: Resource[] = []
+
+        while (resource.length) {
+            if (resource[0]!.quantity >= quantity) {
+                quantity -= resource[0]!.quantity
+                totalTaken.push(resource.shift()!)
+            } else if (resource[0]!.quantity) {
+                quantity -= resource[0]!.quantity
+                totalTaken.push({ age: resource[0]!.age, quantity: resource[0]!.quantity })
+                resource.shift()
+            }
+            if (quantity <= 0) break
+        }
+
+        return totalTaken
+    }
+
     get(resource: ResourceName): number {
         this.getAvailableStorageForType('foodBasic')
         return this.resources[resource].reduce((acc, v) => acc + v.quantity, 0)

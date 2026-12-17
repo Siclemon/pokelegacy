@@ -8,6 +8,9 @@ import { getAdjacentCoordinates, randomElement, remove, toTileKey } from '@/util
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 
+const TRANSPORT_RATE = 0.1
+const SPAWN_INTERVAL = 200
+
 export const useGameStore = defineStore('game', () => {
     const map = ref<Map<string, Tile>>(new Map())
     const minCoordinates = ref<{ x: number; y: number }>({ x: 1, y: 1 })
@@ -85,6 +88,12 @@ export const useGameStore = defineStore('game', () => {
         const pokemon = oldTile.removePokemon(speciesId)
         if (!pokemon) return
         newTile.pokemon.push(pokemon)
+        if (pokemon.species.skills.includes('transport')) {
+            const route = findTransportRoute(speciesId)
+            if (!route) return
+            route.origin = toTileKey(newTile.x, newTile.y)
+            route.destination = toTileKey(newTile.x, newTile.y)
+        }
     }
 
     function findPokemon(speciesId: SpeciesId): Tile | undefined {
@@ -127,7 +136,7 @@ export const useGameStore = defineStore('game', () => {
     function tick() {
         tickTiles()
         feedAllPokemon()
-        if (gameLoopCounter % 3 === 0) trySpawningPokemon()
+        if (gameLoopCounter % SPAWN_INTERVAL === 0) trySpawningPokemon()
         transportResources()
     }
 
@@ -168,15 +177,27 @@ export const useGameStore = defineStore('game', () => {
     function transportResources() {
         for (const route of transportRoutes.value) {
             if (!route.resource || route.origin == route.destination) continue
-            const transported = route.origin.useResource(route.resource, route.rate() * 0.1) // 0.1 should be a constant
-            route.destination.resources[route.resource].push({ age: 0, quantity: transported })
-            // NEED TO KEEP THE AGE OF THE STACKS
+            const origin = map.value.get(route.origin)
+            const destination = map.value.get(route.destination)
+            if (!origin || !destination)
+                throw new Error(
+                    'Invalid origin or destination ' + route.origin + ' → ' + route.destination,
+                )
+            const availableSpace = destination.getAvailableStorageForType(route.resource)
+            if (availableSpace <= 0) continue
+            const toTransport = Math.min(
+                availableSpace,
+                route.transporter.getEfficiency('transport') * TRANSPORT_RATE,
+            )
+            const transported = origin.takeResource(route.resource, toTransport)
+            destination.resources[route.resource].push(...transported)
+            destination.resources[route.resource].sort((a, b) => b.age - a.age)
         }
     }
 
     function trySpawningPokemon() {
         if (newPokemon.value) return
-        if (Math.random() > 0.25) return
+        if (Math.random() > 0.5) return
         const speciesId = randomElement(availablePokemonPool.value)
         if (!speciesId) return
         const targetTile = findSpawnableTile(speciesId)
@@ -210,10 +231,9 @@ export const useGameStore = defineStore('game', () => {
 
     interface TransportRoute {
         transporter: Pokemon
-        origin: Tile
-        destination: Tile
+        origin: string
+        destination: string
         resource: ResourceName | undefined
-        rate: () => number
     }
 
     const transportRoutes = ref<TransportRoute[]>([])
@@ -223,8 +243,8 @@ export const useGameStore = defineStore('game', () => {
     function newTransportRoute(pokemon: Pokemon, tile: Tile): TransportRoute {
         const newRoute = {
             transporter: pokemon,
-            origin: tile,
-            destination: tile,
+            origin: toTileKey(tile.x, tile.y),
+            destination: toTileKey(tile.x, tile.y),
             resource: undefined,
             rate: function (): number {
                 return this.transporter.getEfficiency('transport')
@@ -255,7 +275,7 @@ export const useGameStore = defineStore('game', () => {
         if (!updatingTransportRouteId.value) return
         const route = findTransportRoute(updatingTransportRouteId.value)
         if (!route) return
-        route.destination = tile
+        route.destination = toTileKey(tile.x, tile.y)
         updatingTransportRouteId.value = null
         clickableTiles.value.forEach((tile) => {
             clickableTiles.value.delete(tile)

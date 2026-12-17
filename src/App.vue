@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { TrackOpTypes } from 'vue'
 import GameMap from './components/GameMap.vue'
 import { useGameStore } from './stores/game'
 
