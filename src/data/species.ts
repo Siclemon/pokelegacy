@@ -168,3 +168,29 @@ export const SPECIES = {
         },
     },
 } satisfies Record<number, Species>
+
+/**
+ * TO ADD (maybe)
+ * larveyette
+ * mélo
+ * marcacrin
+ * phanpy
+ * nénupiot
+ * cacnea
+ * balbuto
+ * écrapince
+ * morphéo
+ * tropius
+ * korillon
+ * crikzik
+ * keunotor
+ * pijako
+ * blizzi
+ * hélionceau
+ * cabriolaine
+ * charbi
+ * hexadron
+ * compagnol
+ * selutin
+ * forgerette
+ */

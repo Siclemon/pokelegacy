@@ -155,7 +155,7 @@ export const useGameStore = defineStore('game', () => {
     }
 
     function feedAllPokemon() {
-        const stillHungry: { pokemon: Pokemon; tile: Tile, hunger: number }[] = []
+        const stillHungry: { pokemon: Pokemon; tile: Tile; hunger: number }[] = []
         for (const tile of map.value.values())
             for (const pokemon of tile.pokemon) {
                 const needed = pokemon.eat
