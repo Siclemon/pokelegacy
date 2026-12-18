@@ -50,7 +50,7 @@ export type SkillName =
     | 'water' // ok
     | 'weather'
     | 'terraforming'
-    | 'transport'
+    | 'transport' // ok
     | 'delivery'
     | 'sharing'
     | 'synchronize'

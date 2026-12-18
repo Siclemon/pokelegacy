@@ -155,19 +155,19 @@ export const useGameStore = defineStore('game', () => {
     }
 
     function feedAllPokemon() {
-        const stillHungry: { pokemon: Pokemon; tile: Tile }[] = []
+        const stillHungry: { pokemon: Pokemon; tile: Tile, hunger: number }[] = []
         for (const tile of map.value.values())
             for (const pokemon of tile.pokemon) {
                 const needed = pokemon.eat
                 const eaten = pokemon.feed(tile.useResource('foodBasic', needed))
-                if (eaten < needed) stillHungry.push({ pokemon, tile })
+                if (eaten < needed) stillHungry.push({ pokemon, tile, hunger: needed - eaten })
             }
 
         for (const hungry of stillHungry) {
             const pokemon = hungry.pokemon
-            let needed = pokemon.eat
-            const neighboringTiles = getAdjacentTiles(hungry.tile)
-            for (const neighboringTile of neighboringTiles) {
+            let needed = hungry.hunger
+            const adjacentTiles = getAdjacentTiles(hungry.tile)
+            for (const neighboringTile of adjacentTiles) {
                 const eaten = pokemon.feed(neighboringTile.useResource('foodBasic', needed))
                 needed -= eaten
                 if (needed <= 0) break
