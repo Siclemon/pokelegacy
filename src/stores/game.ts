@@ -18,6 +18,7 @@ export const useGameStore = defineStore('game', () => {
     const draggedSpeciesId = ref<SpeciesId | null>(null)
     const availablePokemonPool = ref<SpeciesId[]>([532])
     const wildPokemonPool = ref<SpeciesId[]>([610])
+    const backlogPokemonPool = ref<SpeciesId[]>([])
     const newPokemon = ref<{ speciesId: SpeciesId; tile: Tile } | null>(null)
 
     const running = ref<boolean>()
@@ -229,10 +230,14 @@ export const useGameStore = defineStore('game', () => {
         addPokemonToTile(speciesId, tile)
         remove(availablePokemonPool.value, speciesId)
         newPokemon.value = null
+        if (backlogPokemonPool.value.length)
+            availablePokemonPool.value.push(randomElement(backlogPokemonPool.value))
     }
 
     function rejectNewPokemon() {
         if (!newPokemon.value) return
+        remove(availablePokemonPool.value, newPokemon.value.speciesId)
+        backlogPokemonPool.value.push(newPokemon.value.speciesId)
         newPokemon.value = null
     }
 
