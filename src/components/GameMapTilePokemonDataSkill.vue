@@ -26,6 +26,8 @@ function choseDestination() {
     emit('close')
     game.choseRouteDestination(props.pokemon, tile.value)
 }
+
+const route = computed(() => game.findTransportRoute(props.pokemon.speciesId))
 </script>
 
 <template>
@@ -54,22 +56,25 @@ function choseDestination() {
         <div
             popover="hint"
             :id="transportResourceId"
-            class="transport-resources"
+            class="transport-resources-wrapper"
         >
-            <label
-                v-for="(unit, resource) in tile.resources"
-                :key="resource"
-                :for="`${tile.x},${tile.y}-${resource}-transport`"
-            >
-                <input
-                    type="radio"
-                    :name="`${pokemon.speciesId}-transport-resource`"
-                    :id="`${tile.x},${tile.y}-${resource}-transport`"
-                    :value="resource"
-                    @input="game.updateRouteResource(pokemon, resource, tile)"
-                />
-                {{ resource }}
-            </label>
+            <div class="transport-resources">
+                <label
+                    v-for="(unit, resource) in tile.resources"
+                    :key="resource"
+                    :for="`${tile.x},${tile.y}-${resource}-transport`"
+                >
+                    <input
+                        type="radio"
+                        :name="`${pokemon.speciesId}-transport-resource`"
+                        :id="`${tile.x},${tile.y}-${resource}-transport`"
+                        :value="resource"
+                        @input="game.updateRouteResource(pokemon, resource, tile)"
+                        :checked="resource === route?.resource"
+                    />
+                    {{ resource }}
+                </label>
+            </div>
         </div>
         <button
             type="button"
@@ -85,9 +90,11 @@ function choseDestination() {
     display: flex;
     justify-content: space-between;
 }
+.transport-resources-wrapper {
+    position-area: bottom right;
+}
 .transport-resources {
     display: flex;
     flex-direction: column;
-    position-area: bottom right;
 }
 </style>

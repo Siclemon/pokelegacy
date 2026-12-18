@@ -3,12 +3,12 @@ import { Tile } from '@/classes/Tile'
 import { WildPokemon } from '@/classes/WildPokemon'
 import { BIOMES } from '@/data/biomes'
 import { SPECIES } from '@/data/species'
-import type { BiomeName, ResourceName, SpeciesId } from '@/types'
+import type { BiomeName, ResourceName, SpeciesId, TransportRoute } from '@/types'
 import { getAdjacentCoordinates, randomElement, remove, toTileKey } from '@/utils'
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 
-const TRANSPORT_RATE = 0.1
+const TRANSPORT_RATE = 0.05
 const SPAWN_INTERVAL = 200
 
 export const useGameStore = defineStore('game', () => {
@@ -176,7 +176,12 @@ export const useGameStore = defineStore('game', () => {
 
     function transportResources() {
         for (const route of transportRoutes.value) {
-            if (!route.resource || route.origin == route.destination) continue
+            if (
+                !route.resource ||
+                route.origin == route.destination ||
+                route.transporter.getSkillWeight('transport') <= 0
+            )
+                continue
             const origin = map.value.get(route.origin)
             const destination = map.value.get(route.destination)
             if (!origin || !destination)
@@ -194,6 +199,8 @@ export const useGameStore = defineStore('game', () => {
             destination.resources[route.resource].sort((a, b) => b.age - a.age)
         }
     }
+
+    // ======================== Spawning ========================
 
     function trySpawningPokemon() {
         if (newPokemon.value) return
@@ -229,12 +236,7 @@ export const useGameStore = defineStore('game', () => {
         newPokemon.value = null
     }
 
-    interface TransportRoute {
-        transporter: Pokemon
-        origin: string
-        destination: string
-        resource: ResourceName | undefined
-    }
+    // ======================== TRANSPORT ROUTES ========================
 
     const transportRoutes = ref<TransportRoute[]>([])
     const updatingTransportRouteId = ref<SpeciesId | null>(null)
@@ -246,9 +248,6 @@ export const useGameStore = defineStore('game', () => {
             origin: toTileKey(tile.x, tile.y),
             destination: toTileKey(tile.x, tile.y),
             resource: undefined,
-            rate: function (): number {
-                return this.transporter.getEfficiency('transport')
-            },
         }
         transportRoutes.value.push(newRoute)
         return newRoute
@@ -313,5 +312,6 @@ export const useGameStore = defineStore('game', () => {
         pickRouteDestination,
         transportRoutes,
         updateRouteResource,
+        findTransportRoute,
     }
 })

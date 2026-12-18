@@ -1,3 +1,4 @@
+import type { Pokemon } from './classes/Pokemon'
 import type { SPECIES } from './data/species'
 
 export type TileStatName = 'heat' | 'brightness' | 'smell' | 'hype' | 'vegetation' | 'humidity'
@@ -110,4 +111,11 @@ export interface WildStats {
 export interface Threshold {
     threshold: number
     color: string
+}
+
+export interface TransportRoute {
+    transporter: Pokemon
+    origin: string
+    destination: string
+    resource: ResourceName | undefined
 }
