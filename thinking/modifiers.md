@@ -22,6 +22,17 @@ ex:
     value: 2,
     decreasing: false,
 }
+
+// Fire
+{
+    name: 'fire',
+    effects: [
+        { target: 'heat', value: 3 },
+        { target: 'brightness', value: 2 },
+    ],
+    duration: 10,
+    decreasing: false,
+}
 ```
 
 `targets` = tableau ?
