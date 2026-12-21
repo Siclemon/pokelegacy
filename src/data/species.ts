@@ -171,26 +171,26 @@ export const SPECIES = {
 
 /**
  * TO ADD (maybe)
- * larveyette
- * mélo
- * marcacrin
- * phanpy
- * nénupiot
- * cacnea
- * balbuto
- * écrapince
- * morphéo
- * tropius
- * korillon
- * crikzik
- * keunotor
- * pijako
- * blizzi
- * hélionceau
- * cabriolaine
- * charbi
- * hexadron
+ * larveyette   farming     cut
+ * mélo         music       synchronize
+ * marcacrin    dig         cold
+ * phanpy       dig         gather?
+ * nénupiot     farming     water       (then dancing ability? if a pokemon is dancing on an adjacent tile, then he dances too? or this for oricorio?)
+ * cacnea       farming     combat
+ * balbuto      dig         synchronize
+ * écrapince    water       combat
+ * morphéo      weather     *
+ * tropius      farming
+ * korillon     music
+ * crikzik      cut         music
+ * keunotor     cut
+ * pijako       music       chief
+ * blizzi       farming     cold(/weather??)
+ * hélionceau   fire/heat   chief
+ * cabriolaine  farming
+ * charbi       fire        dig
+ * hexadron     combat      chief
  * compagnol
- * selutin
- * forgerette
+ * selutin      dig         cooking
+ * forgerette   building
  */

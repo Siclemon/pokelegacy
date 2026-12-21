@@ -189,10 +189,10 @@ export const useGameStore = defineStore('game', () => {
                 throw new Error(
                     'Invalid origin or destination ' + route.origin + ' → ' + route.destination,
                 )
-            const availableSpace = destination.getAvailableStorageForType(route.resource)
-            if (availableSpace <= 0) continue
+            const availableStorage = destination.getAvailableStorageForType(route.resource)
+            if (availableStorage <= 0) continue
             const toTransport = Math.min(
-                availableSpace,
+                availableStorage,
                 route.transporter.getEfficiency('transport') * TRANSPORT_RATE,
             )
             const transported = origin.takeResource(route.resource, toTransport)
