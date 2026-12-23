@@ -168,29 +168,3 @@ export const SPECIES = {
         },
     },
 } satisfies Record<number, Species>
-
-/**
- * TO ADD (maybe)
- * larveyette   farming     cut
- * mélo         music       synchronize
- * marcacrin    dig         cold
- * phanpy       dig         gather?
- * nénupiot     farming     water       (then dancing ability? if a pokemon is dancing on an adjacent tile, then he dances too? or this for oricorio?)
- * cacnea       farming     combat
- * balbuto      dig         synchronize
- * écrapince    water       combat
- * morphéo      weather     *
- * tropius      farming
- * korillon     music
- * crikzik      cut         music
- * keunotor     cut
- * pijako       music       chief
- * blizzi       farming     cold(/weather??)
- * hélionceau   fire/heat   chief
- * cabriolaine  farming
- * charbi       fire        dig
- * hexadron     combat      chief
- * compagnol
- * selutin      dig         cooking
- * forgerette   building
- */
