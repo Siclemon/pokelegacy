@@ -29,6 +29,7 @@ export class Pokemon {
     power: number
     health: number
     maxHealth: number
+    discontent: number
 
     constructor(id: SpeciesId) {
         this.speciesId = id
@@ -39,6 +40,7 @@ export class Pokemon {
         this.hunger = 0
         this.power = this.species.power
         this.health = this.maxHealth = this.species.health
+        this.discontent = 0
     }
 
     get species(): Species {
@@ -86,6 +88,7 @@ export class Pokemon {
 
     tick(tileStats: Record<TileStatName, number>) {
         this.updateHappiness(tileStats)
+        this.updateDiscontent()
         this.hunger = Math.min(this.hunger + HUNGER_RATE, 1)
     }
 
@@ -121,6 +124,13 @@ export class Pokemon {
         if (value > prefs.max) return -(value - prefs.max) * HAPPINESS_LOSS_FROM_TILE
         if (value < prefs.min) return -(prefs.min - value) * HAPPINESS_LOSS_FROM_TILE
         return HAPPINESS_GAIN_FROM_TILE
+    }
+
+    updateDiscontent() {
+        if (this.happiness >= DEFAULT_HAPPINESS && this.discontent > 0) this.discontent = Math.max(0, this.discontent - 0.05)
+        else if (this.happiness < DEFAULT_HAPPINESS) {
+            this.discontent += ((DEFAULT_HAPPINESS - this.happiness) / 1.4) ** 2
+        }
     }
 
     updateSkillWeight(skillIndex: 0 | 1, newWeight: number) {
